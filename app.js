@@ -23,12 +23,20 @@ import {
   WRAP_STYLES,
   RIBBON_ORDER,
   RIBBON_STYLES,
+  WAX_SEAL_ORDER,
+  WAX_SEAL_STYLES,
   resolveBackgroundTheme,
   arrangeBouquet,
   renderWrapBackSVG,
   renderWrapFrontSVG,
-  renderRibbonSVG
+  renderRibbonSVG,
+  renderWaxSealSVG
 } from './arranger.js';
+import {
+  detectBackendMode,
+  saveBouquetToBackend,
+  loadBouquetFromBackend
+} from './storage-backend.js';
 
 const STORAGE_KEY = 'atelier_flora_state_v1';
 const CUSTOM_COLORS_KEY = 'atelier_flora_custom_colors_v1';
@@ -225,15 +233,144 @@ function getDefaultScaleForIndex(index, role) {
   return presets[index % presets.length];
 }
 
-function createSampleStems() {
-  return [
-    { uid: 's1', type: 'eucalyptus', variant: null, shape: null, customLabel: '', seed: 1, angleOffset: -5, flipX: false, scale: 1.03, layerOrder: 0 },
-    { uid: 's2', type: 'eucalyptus', variant: null, shape: null, customLabel: '', seed: 2, angleOffset: 5, flipX: true, scale: 0.96, layerOrder: 1 },
-    { uid: 's3', type: 'babysBreath', variant: null, shape: null, customLabel: '', seed: 3, angleOffset: -4, flipX: false, scale: 0.98, layerOrder: 2 },
-    { uid: 's4', type: 'tulip', variant: 'coral', shape: null, customLabel: '', seed: 4, angleOffset: 3, flipX: false, scale: 1.0, layerOrder: 3 },
-    { uid: 's5', type: 'rose', variant: 'white', shape: 'garden', customLabel: '', seed: 5, angleOffset: -2, flipX: false, scale: 1.0, layerOrder: 4 },
-    { uid: 's6', type: 'rose', variant: 'blush', shape: 'classic', customLabel: '', seed: 6, angleOffset: 2, flipX: true, scale: 0.96, layerOrder: 5 }
-  ];
+function getTodayISODate() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function formatPolaroidDate(value) {
+  const raw = String(value || '').trim() || getTodayISODate();
+  const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoMatch) {
+    const dt = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+    return dt.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+  }
+  return raw.slice(0, 24);
+}
+
+const SAMPLE_STUDIES = [
+  {
+    name: 'Morning Blush',
+    bg: 'cotton',
+    wrap: 'kraft',
+    ribbon: 'ballet',
+    waxSeal: 'crimson',
+    caption: 'Morning Blush',
+    roseVariant: 'blush',
+    roseShape: 'classic',
+    tulipVariant: 'coral',
+    note: {
+      to: 'Hana',
+      body: 'For quiet mornings — blush & alabaster roses, coral tulip, and silver eucalyptus.',
+      from: 'Atelier Flora'
+    },
+    stems: [
+      { type: 'eucalyptus', variant: null, shape: null, angleOffset: -5, flipX: false, scale: 1.03 },
+      { type: 'eucalyptus', variant: null, shape: null, angleOffset: 5, flipX: true, scale: 0.96 },
+      { type: 'babysBreath', variant: null, shape: null, angleOffset: -4, flipX: false, scale: 0.98 },
+      { type: 'tulip', variant: 'coral', shape: null, angleOffset: 3, flipX: false, scale: 1.0 },
+      { type: 'rose', variant: 'white', shape: 'garden', angleOffset: -2, flipX: false, scale: 1.0 },
+      { type: 'rose', variant: 'blush', shape: 'classic', angleOffset: 2, flipX: true, scale: 0.96 }
+    ]
+  },
+  {
+    name: 'Midnight Velvet',
+    bg: 'slate',
+    wrap: 'charcoal',
+    ribbon: 'burgundy',
+    waxSeal: 'gold',
+    caption: 'Midnight Velvet',
+    roseVariant: 'crimson',
+    roseShape: 'classic',
+    tulipVariant: 'plum',
+    note: {
+      to: 'Nora',
+      body: 'Velvet crimson roses, deep plum tulips, and buttercream petals kept for late dusk.',
+      from: 'Atelier Flora'
+    },
+    stems: [
+      { type: 'eucalyptus', variant: null, shape: null, angleOffset: -6, flipX: false, scale: 1.05 },
+      { type: 'eucalyptus', variant: null, shape: null, angleOffset: 6, flipX: true, scale: 0.95 },
+      { type: 'babysBreath', variant: null, shape: null, angleOffset: 3, flipX: true, scale: 0.96 },
+      { type: 'tulip', variant: 'plum', shape: null, angleOffset: -4, flipX: false, scale: 1.02 },
+      { type: 'rose', variant: 'dusty', shape: 'garden', angleOffset: 5, flipX: false, scale: 0.97 },
+      { type: 'rose', variant: 'buttercream', shape: 'garden', angleOffset: -3, flipX: true, scale: 0.95 },
+      { type: 'rose', variant: 'crimson', shape: 'classic', angleOffset: 1, flipX: false, scale: 1.04 }
+    ]
+  },
+  {
+    name: 'Sunlit Garden',
+    bg: 'ginghamMat',
+    wrap: 'linen',
+    ribbon: 'ginghamRibbon',
+    waxSeal: 'sage',
+    caption: 'Sunlit Garden',
+    roseVariant: 'champagne',
+    roseShape: 'garden',
+    tulipVariant: 'butter',
+    note: {
+      to: 'Mina',
+      body: 'Gathered fresh after rain — peach champagne roses, butter yellow tulips, and greenhouse greens.',
+      from: 'Atelier Flora'
+    },
+    stems: [
+      { type: 'eucalyptus', variant: null, shape: null, angleOffset: -4, flipX: false, scale: 1.04 },
+      { type: 'eucalyptus', variant: null, shape: null, angleOffset: 5, flipX: true, scale: 0.97 },
+      { type: 'babysBreath', variant: null, shape: null, angleOffset: -2, flipX: false, scale: 0.99 },
+      { type: 'tulip', variant: 'butter', shape: null, angleOffset: -5, flipX: false, scale: 1.01 },
+      { type: 'tulip', variant: 'pink', shape: null, angleOffset: 4, flipX: true, scale: 0.96 },
+      { type: 'rose', variant: 'champagne', shape: 'garden', angleOffset: 2, flipX: false, scale: 1.02 },
+      { type: 'rose', variant: 'blush', shape: 'classic', angleOffset: -1, flipX: true, scale: 0.97 }
+    ]
+  },
+  {
+    name: 'Ivory Classic',
+    bg: 'sage',
+    wrap: 'pinstripe',
+    ribbon: 'olive',
+    waxSeal: 'navy',
+    caption: 'Ivory Classic',
+    roseVariant: 'white',
+    roseShape: 'garden',
+    tulipVariant: 'lavender',
+    note: {
+      to: 'Sora',
+      body: 'Alabaster garden roses beside lavender and ivory tulips folded in French pinstripe paper.',
+      from: 'Atelier Flora'
+    },
+    stems: [
+      { type: 'eucalyptus', variant: null, shape: null, angleOffset: -5, flipX: false, scale: 1.03 },
+      { type: 'eucalyptus', variant: null, shape: null, angleOffset: 5, flipX: true, scale: 0.95 },
+      { type: 'babysBreath', variant: null, shape: null, angleOffset: 2, flipX: true, scale: 0.98 },
+      { type: 'tulip', variant: 'ivory', shape: null, angleOffset: -4, flipX: false, scale: 1.01 },
+      { type: 'tulip', variant: 'lavender', shape: null, angleOffset: 4, flipX: true, scale: 0.97 },
+      { type: 'rose', variant: 'white', shape: 'garden', angleOffset: -2, flipX: false, scale: 1.03 },
+      { type: 'rose', variant: 'white', shape: 'classic', angleOffset: 2, flipX: true, scale: 0.96 }
+    ]
+  }
+];
+
+function createSampleStems(studyIndex = 0) {
+  const study = SAMPLE_STUDIES[studyIndex % SAMPLE_STUDIES.length] || SAMPLE_STUDIES[0];
+  return study.stems.map((spec, idx) => ({
+    uid: `s${idx + 1}`,
+    type: spec.type,
+    variant: spec.variant,
+    shape: spec.shape,
+    customLabel: '',
+    seed: idx + 1,
+    angleOffset: spec.angleOffset,
+    flipX: spec.flipX,
+    scale: spec.scale,
+    layerOrder: idx
+  }));
 }
 
 function normalizeLayerOrders(stems) {
@@ -256,14 +393,16 @@ function getRoleTier(type) {
 }
 
 function createInitialState(customColors, customBgs) {
+  const firstStudy = SAMPLE_STUDIES[0];
   return {
-    stems: createSampleStems(),
-    bg: 'cotton',
-    wrap: 'kraft',
-    ribbon: 'ballet',
-    roseVariant: 'blush',
-    roseShape: 'classic',
-    tulipVariant: 'coral',
+    stems: createSampleStems(0),
+    sampleStudyCursor: 0,
+    bg: firstStudy.bg,
+    wrap: firstStudy.wrap,
+    ribbon: firstStudy.ribbon,
+    roseVariant: firstStudy.roseVariant,
+    roseShape: firstStudy.roseShape,
+    tulipVariant: firstStudy.tulipVariant,
     customColors,
     customBgs,
     customPickerFor: null,
@@ -274,13 +413,20 @@ function createInitialState(customColors, customBgs) {
     bgDraftLabel: '',
     keepsakeMode: false,
     note: {
-      to: 'Hana',
-      body: 'For quiet mornings — blush & alabaster roses, coral tulip, and silver eucalyptus.',
-      from: 'Atelier Flora'
+      to: firstStudy.note.to,
+      body: firstStudy.note.body,
+      from: firstStudy.note.from
+    },
+    polaroid: {
+      photoDataUrl: null,
+      photoUrl: null,
+      caption: firstStudy.caption,
+      date: getTodayISODate(),
+      waxSeal: firstStudy.waxSeal
     },
     selectedUid: null,
-    nextUidCounter: 7,
-    nextSeed: 7
+    nextUidCounter: firstStudy.stems.length + 1,
+    nextSeed: firstStudy.stems.length + 1
   };
 }
 
@@ -476,6 +622,15 @@ function loadStateFromURL(customColors, customBgs) {
   base.note.to = (params.get('to') || '').slice(0, 32);
   base.note.body = (params.get('note') || '').slice(0, 140);
   base.note.from = (params.get('from') || '').slice(0, 32);
+
+  const sealParam = params.get('seal');
+  base.polaroid = {
+    photoDataUrl: null,
+    photoUrl: null,
+    caption: (params.get('cap') || '').slice(0, 44),
+    date: (params.get('dt') || getTodayISODate()).slice(0, 24),
+    waxSeal: sealParam && WAX_SEAL_STYLES[sealParam] ? sealParam : 'crimson'
+  };
   base.nextUidCounter = counter;
   base.nextSeed = counter;
 
@@ -501,9 +656,11 @@ function loadStateFromStorage(customColors, customBgs) {
     const roseHex = normalizeHex(parsed.roseVariant);
     const tulipHex = normalizeHex(parsed.tulipVariant);
     const bgHex = normalizeHex(parsed.bg);
+    const rawSeal = parsed.polaroid?.waxSeal;
 
     return {
       stems: validStems,
+      sampleStudyCursor: Number(parsed.sampleStudyCursor) || 0,
       bg: BG_STYLES[parsed.bg] ? parsed.bg : bgHex || 'cotton',
       wrap: WRAP_STYLES[parsed.wrap] ? parsed.wrap : 'kraft',
       ribbon: RIBBON_STYLES[parsed.ribbon] ? parsed.ribbon : 'ballet',
@@ -523,6 +680,17 @@ function loadStateFromStorage(customColors, customBgs) {
         to: String(parsed.note?.to || '').slice(0, 32),
         body: String(parsed.note?.body || '').slice(0, 140),
         from: String(parsed.note?.from || '').slice(0, 32)
+      },
+      polaroid: {
+        photoDataUrl: typeof parsed.polaroid?.photoDataUrl === 'string' && parsed.polaroid.photoDataUrl.startsWith('data:image/')
+          ? parsed.polaroid.photoDataUrl
+          : null,
+        photoUrl: typeof parsed.polaroid?.photoUrl === 'string' && parsed.polaroid.photoUrl
+          ? parsed.polaroid.photoUrl
+          : null,
+        caption: String(parsed.polaroid?.caption || '').slice(0, 44),
+        date: String(parsed.polaroid?.date || getTodayISODate()).slice(0, 24),
+        waxSeal: rawSeal && WAX_SEAL_STYLES[rawSeal] ? rawSeal : 'crimson'
       },
       selectedUid: null,
       nextUidCounter: Number(parsed.nextUidCounter) || validStems.length + 1,
@@ -575,6 +743,13 @@ export function buildShareURL(currentState, { forSharing = false } = {}) {
   if (currentState.note.body.trim()) params.set('note', currentState.note.body.trim());
   if (currentState.note.from.trim()) params.set('from', currentState.note.from.trim());
 
+  const cap = (currentState.polaroid?.caption || '').trim();
+  const dt = (currentState.polaroid?.date || '').trim();
+  const seal = currentState.polaroid?.waxSeal;
+  if (cap) params.set('cap', cap);
+  if (dt) params.set('dt', dt);
+  if (seal && seal !== 'crimson' && WAX_SEAL_STYLES[seal]) params.set('seal', seal);
+
   if (!forSharing && !currentState.keepsakeMode) {
     params.set('edit', '1');
   }
@@ -582,6 +757,15 @@ export function buildShareURL(currentState, { forSharing = false } = {}) {
   url.search = params.toString();
   return url.toString();
 }
+
+const initialUrlParams = new URLSearchParams(window.location.search);
+const pendingRemoteId = initialUrlParams.get('id') || null;
+const hasExplicitQueryPayload =
+  initialUrlParams.has('b') ||
+  initialUrlParams.has('w') ||
+  initialUrlParams.has('rb') ||
+  initialUrlParams.has('bg') ||
+  initialUrlParams.has('note');
 
 // Application State Initialization
 const initialCustomColors = loadCustomColors();
@@ -591,6 +775,11 @@ let state =
   loadStateFromStorage(initialCustomColors, initialCustomBgs) ||
   createInitialState(initialCustomColors, initialCustomBgs);
 let statusTimer = null;
+const polaroidModalState = { open: false, flipped: false };
+let activeRemoteId = !hasExplicitQueryPayload ? pendingRemoteId : null;
+if (activeRemoteId) {
+  state.keepsakeMode = initialUrlParams.get('edit') !== '1';
+}
 
 // DOM References
 const dom = {
@@ -621,6 +810,31 @@ const dom = {
   previewTo: document.getElementById('preview-to'),
   previewMessage: document.getElementById('preview-message'),
   previewFrom: document.getElementById('preview-from'),
+  photoUpload: document.getElementById('photo-upload'),
+  photoUploadLabel: document.getElementById('photo-upload-label'),
+  btnRemovePhoto: document.getElementById('btn-remove-photo'),
+  photoStatusMeta: document.getElementById('photo-status-meta'),
+  photoCaption: document.getElementById('photo-caption'),
+  photoDate: document.getElementById('photo-date'),
+  sealOptions: document.getElementById('seal-options'),
+  tuckedPhotoImg: document.getElementById('tucked-photo-img'),
+  tuckedNotePreview: document.getElementById('tucked-note-preview'),
+  tuckedCaption: document.getElementById('tucked-caption'),
+  tuckedDate: document.getElementById('tucked-date'),
+  tuckedWaxPip: document.getElementById('tucked-wax-pip'),
+  polaroidModal: document.getElementById('polaroid-modal'),
+  polaroidScrim: document.getElementById('polaroid-scrim'),
+  polaroidCard3d: document.getElementById('polaroid-card-3d'),
+  polaroidFrontImg: document.getElementById('polaroid-front-img'),
+  polaroidCrestEmpty: document.getElementById('polaroid-crest-empty'),
+  polaroidFrontCaption: document.getElementById('polaroid-front-caption'),
+  polaroidFrontDate: document.getElementById('polaroid-front-date'),
+  polaroidBackTo: document.getElementById('polaroid-back-to'),
+  polaroidBackBody: document.getElementById('polaroid-back-body'),
+  polaroidBackFrom: document.getElementById('polaroid-back-from'),
+  polaroidWaxMount: document.getElementById('polaroid-wax-mount'),
+  btnPolaroidFlip: document.getElementById('btn-polaroid-flip'),
+  btnPolaroidClose: document.getElementById('btn-polaroid-close'),
   keepsakeHeader: document.getElementById('keepsake-header'),
   keepsakeHeading: document.getElementById('keepsake-heading'),
   keepsakeActions: document.getElementById('keepsake-actions'),
@@ -655,12 +869,17 @@ const dom = {
   printDetails: document.getElementById('print-details')
 };
 
-function persistState() {
+function persistState({ preserveRemoteUrl = false } = {}) {
+  if (!preserveRemoteUrl) {
+    activeRemoteId = null;
+  }
+
   try {
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
         stems: state.stems,
+        sampleStudyCursor: state.sampleStudyCursor,
         bg: state.bg,
         wrap: state.wrap,
         ribbon: state.ribbon,
@@ -668,12 +887,17 @@ function persistState() {
         roseShape: state.roseShape,
         tulipVariant: state.tulipVariant,
         note: state.note,
+        polaroid: state.polaroid,
         nextUidCounter: state.nextUidCounter,
         nextSeed: state.nextSeed
       })
     );
   } catch {
-    // Ignore storage quota restrictions
+    // Ignore storage quota restrictions (e.g., large photoDataUrl)
+  }
+
+  if (preserveRemoteUrl && activeRemoteId) {
+    return;
   }
 
   try {
@@ -873,13 +1097,42 @@ function clearBouquet() {
 }
 
 function loadSampleStudy() {
-  state.stems = createSampleStems();
+  const nextIdx =
+    state.stems.length === 0
+      ? 0
+      : ((Number(state.sampleStudyCursor) || 0) + 1) % SAMPLE_STUDIES.length;
+  const study = SAMPLE_STUDIES[nextIdx];
+
+  state.sampleStudyCursor = nextIdx;
+  state.stems = createSampleStems(nextIdx);
+  state.bg = study.bg;
+  state.wrap = study.wrap;
+  state.ribbon = study.ribbon;
+  state.roseVariant = study.roseVariant;
+  state.roseShape = study.roseShape;
+  state.tulipVariant = study.tulipVariant;
+  state.note = { ...study.note };
+
+  if (!state.polaroid) {
+    state.polaroid = {
+      photoDataUrl: null,
+      photoUrl: null,
+      caption: study.caption,
+      date: getTodayISODate(),
+      waxSeal: study.waxSeal
+    };
+  } else {
+    state.polaroid.caption = study.caption;
+    if (!state.polaroid.date) state.polaroid.date = getTodayISODate();
+    state.polaroid.waxSeal = study.waxSeal;
+  }
+
   state.selectedUid = null;
-  state.nextUidCounter = 7;
-  state.nextSeed = 7;
+  state.nextUidCounter = study.stems.length + 1;
+  state.nextSeed = study.stems.length + 1;
   persistState();
   renderAll();
-  showStatus('Loaded 6-stem keepsake study');
+  showStatus(`Study ${nextIdx + 1}/${SAMPLE_STUDIES.length}: ${study.name}`);
 }
 
 function rebalanceBouquet() {
@@ -1313,7 +1566,507 @@ function getGroupedRecipeEntries() {
   return Array.from(grouped.values());
 }
 
+function getActivePolaroidPhotoSrc() {
+  return state.polaroid?.photoDataUrl || state.polaroid?.photoUrl || null;
+}
+
+function renderWaxSealSelector() {
+  if (!dom.sealOptions) return;
+  const activeSeal = state.polaroid?.waxSeal || 'crimson';
+  dom.sealOptions.innerHTML = WAX_SEAL_ORDER.map((sealId) => {
+    const seal = WAX_SEAL_STYLES[sealId];
+    const isActive = activeSeal === sealId;
+    return `
+      <button
+        type="button"
+        class="petal-swatch-btn ${isActive ? 'is-active' : ''}"
+        data-seal-id="${sealId}"
+        role="radio"
+        aria-checked="${isActive}"
+        title="${escapeHTML(seal.label)}"
+      >
+        <span class="swatch-dot" style="background-color: ${seal.swatch};"></span>
+        <span>${escapeHTML(seal.label.replace(' Wax', ''))}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function syncPolaroidModalContent() {
+  if (!dom.polaroidModal) return;
+  const photoSrc = getActivePolaroidPhotoSrc();
+  const captionText = (state.polaroid?.caption || '').trim() || 'Hand-tied seasonal study';
+  const dateDisplay = formatPolaroidDate(state.polaroid?.date);
+  const sealId = state.polaroid?.waxSeal || 'crimson';
+  const toText = state.note.to.trim();
+  const msgText = state.note.body.trim();
+  const fromText = state.note.from.trim();
+
+  if (photoSrc) {
+    if (dom.polaroidFrontImg.getAttribute('src') !== photoSrc) {
+      dom.polaroidFrontImg.src = photoSrc;
+    }
+    dom.polaroidFrontImg.hidden = false;
+    dom.polaroidCrestEmpty.hidden = true;
+  } else {
+    dom.polaroidFrontImg.removeAttribute('src');
+    dom.polaroidFrontImg.hidden = true;
+    dom.polaroidCrestEmpty.hidden = false;
+  }
+
+  dom.polaroidFrontCaption.textContent = captionText;
+  dom.polaroidFrontDate.textContent = dateDisplay;
+  dom.polaroidBackTo.textContent = toText ? `Dear ${toText},` : 'Seasonal Keepsake,';
+  dom.polaroidBackBody.textContent =
+    msgText || 'Hand-gathered botanical stems, pressed and wrapped with ribbon.';
+  dom.polaroidBackFrom.textContent = fromText ? `— ${fromText}` : '— Atelier Flora';
+  dom.polaroidWaxMount.innerHTML = renderWaxSealSVG(sealId, 'modal');
+
+  dom.polaroidCard3d.classList.toggle('is-flipped', polaroidModalState.flipped);
+  dom.polaroidCard3d.setAttribute('aria-pressed', String(polaroidModalState.flipped));
+  dom.btnPolaroidFlip.textContent = polaroidModalState.flipped ? 'Flip to Photo' : 'Flip to Note';
+}
+
+function openPolaroidModal() {
+  if (!dom.polaroidModal) return;
+  polaroidModalState.open = true;
+  polaroidModalState.flipped = false;
+  syncPolaroidModalContent();
+  dom.polaroidModal.hidden = false;
+  requestAnimationFrame(() => {
+    dom.polaroidCard3d?.focus();
+  });
+}
+
+function togglePolaroidFlip() {
+  if (!polaroidModalState.open) return;
+  polaroidModalState.flipped = !polaroidModalState.flipped;
+  syncPolaroidModalContent();
+}
+
+function closePolaroidModal() {
+  if (!dom.polaroidModal) return;
+  polaroidModalState.open = false;
+  polaroidModalState.flipped = false;
+  dom.polaroidModal.hidden = true;
+}
+
+function syncPolaroidAndSealUI() {
+  renderWaxSealSelector();
+
+  const photoSrc = getActivePolaroidPhotoSrc();
+  const captionVal = state.polaroid?.caption || '';
+  const dateVal = state.polaroid?.date || getTodayISODate();
+  const sealId = state.polaroid?.waxSeal || 'crimson';
+
+  if (dom.photoCaption && dom.photoCaption.value !== captionVal) {
+    dom.photoCaption.value = captionVal;
+  }
+  if (dom.photoDate && dom.photoDate.value !== dateVal) {
+    dom.photoDate.value = dateVal;
+  }
+  if (dom.photoUploadLabel) {
+    dom.photoUploadLabel.textContent = photoSrc ? 'Replace Photo' : 'Attach Photo';
+  }
+  if (dom.btnRemovePhoto) {
+    dom.btnRemovePhoto.hidden = !photoSrc;
+  }
+  if (dom.photoStatusMeta) {
+    if (state.polaroid?.photoDataUrl) {
+      const approxKb = Math.max(1, Math.round((state.polaroid.photoDataUrl.length * 3) / 4 / 1024));
+      dom.photoStatusMeta.textContent = `Ready (~${approxKb} KB)`;
+    } else if (state.polaroid?.photoUrl) {
+      dom.photoStatusMeta.textContent = 'Synced keepsake photo';
+    } else {
+      dom.photoStatusMeta.textContent = 'Optional · fits on front of card';
+    }
+  }
+
+  const total = getTotalStems();
+  const hasNote = Boolean(state.note.to.trim() || state.note.body.trim() || state.note.from.trim());
+  const hasPhoto = Boolean(photoSrc);
+  const hasCaption = Boolean(captionVal.trim());
+  dom.canvasGiftCard.hidden = !(hasNote || hasPhoto || hasCaption) || total === 0;
+
+  if (dom.tuckedPhotoImg && dom.tuckedNotePreview) {
+    if (photoSrc) {
+      if (dom.tuckedPhotoImg.getAttribute('src') !== photoSrc) {
+        dom.tuckedPhotoImg.src = photoSrc;
+      }
+      dom.tuckedPhotoImg.hidden = false;
+      dom.tuckedNotePreview.hidden = true;
+    } else {
+      dom.tuckedPhotoImg.removeAttribute('src');
+      dom.tuckedPhotoImg.hidden = true;
+      dom.tuckedNotePreview.hidden = false;
+    }
+  }
+
+  if (dom.tuckedCaption) {
+    dom.tuckedCaption.textContent = captionVal.trim() || 'Atelier Keepsake';
+  }
+  if (dom.tuckedDate) {
+    dom.tuckedDate.textContent = formatPolaroidDate(dateVal);
+  }
+  if (dom.tuckedWaxPip) {
+    dom.tuckedWaxPip.innerHTML = renderWaxSealSVG(sealId, 'pip');
+  }
+
+  if (polaroidModalState.open) {
+    syncPolaroidModalContent();
+  }
+}
+
+async function compressImageFile(file) {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Could not decode selected image'));
+      el.src = objectUrl;
+    });
+
+    let maxDim = 1080;
+    const srcW = img.naturalWidth || img.width || 1080;
+    const srcH = img.naturalHeight || img.height || 1080;
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+
+    const qualitySteps = [0.82, 0.74, 0.65, 0.56];
+    let bestDataUrl = '';
+
+    for (const q of qualitySteps) {
+      const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+      const targetW = Math.max(1, Math.round(srcW * scale));
+      const targetH = Math.max(1, Math.round(srcH * scale));
+      canvas.width = targetW;
+      canvas.height = targetH;
+      ctx.fillStyle = '#FAF8F3';
+      ctx.fillRect(0, 0, targetW, targetH);
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      const candidate = canvas.toDataURL('image/jpeg', q);
+      bestDataUrl = candidate;
+      const estimatedBytes = Math.round((candidate.length * 3) / 4);
+      if (estimatedBytes <= 155 * 1024) {
+        break;
+      }
+      maxDim = Math.round(maxDim * 0.85);
+    }
+
+    return bestDataUrl;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+function loadImageForCanvas(src, { cors = false } = {}) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    if (cors) {
+      img.crossOrigin = 'anonymous';
+    }
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Image load failed'));
+    img.src = src;
+  });
+}
+
+function drawCanvasWaxSeal(ctx, cx, cy, radius, sealId = 'crimson') {
+  const seal = WAX_SEAL_STYLES[sealId] || WAX_SEAL_STYLES.crimson;
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  // Drop shadow
+  ctx.beginPath();
+  for (let i = 0; i <= 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const wobble = 1 + 0.06 * Math.sin(a * 5 + 0.6) + 0.04 * Math.cos(a * 3);
+    const rx = Math.cos(a) * radius * wobble;
+    const ry = Math.sin(a) * radius * wobble;
+    if (i === 0) ctx.moveTo(rx + 2, ry + 3);
+    else ctx.lineTo(rx + 2, ry + 3);
+  }
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(31, 36, 31, 0.24)';
+  ctx.fill();
+
+  // Organic wax pour disc
+  const grad = ctx.createRadialGradient(-radius * 0.3, -radius * 0.3, radius * 0.1, 0, 0, radius);
+  grad.addColorStop(0, seal.light);
+  grad.addColorStop(0.55, seal.main);
+  grad.addColorStop(1, seal.deep);
+  ctx.beginPath();
+  for (let i = 0; i <= 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const wobble = 1 + 0.06 * Math.sin(a * 5 + 0.6) + 0.04 * Math.cos(a * 3);
+    const rx = Math.cos(a) * radius * wobble;
+    const ry = Math.sin(a) * radius * wobble;
+    if (i === 0) ctx.moveTo(rx, ry);
+    else ctx.lineTo(rx, ry);
+  }
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Inner embossed rim
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.68, 0, Math.PI * 2);
+  ctx.strokeStyle = seal.deep;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Botanical stem motif
+  ctx.strokeStyle = seal.emblem;
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0, radius * 0.36);
+  ctx.quadraticCurveTo(-1, 0, 1, -radius * 0.36);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, radius * 0.06);
+  ctx.quadraticCurveTo(-radius * 0.24, 0, -radius * 0.24, -radius * 0.16);
+  ctx.moveTo(0, -radius * 0.04);
+  ctx.quadraticCurveTo(radius * 0.24, -radius * 0.08, radius * 0.24, -radius * 0.24);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+async function exportBouquetCardWithPolaroid() {
+  const total = getTotalStems();
+  if (total === 0) return;
+
+  showStatus('Rendering archival keepsake card...');
+
+  const svgStr = buildCompositeBouquetSVGString(880, 1080);
+  const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+  const svgUrl = URL.createObjectURL(svgBlob);
+
+  try {
+    const bouquetImg = await loadImageForCanvas(svgUrl);
+    const width = 1200;
+    const height = 1540;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+
+    const bgTheme = resolveBackgroundTheme(state.bg, state.customBgs);
+    const isDarkMat = bgTheme.isDark;
+    const inkColor = isDarkMat ? '#F3EFE6' : '#1F241F';
+    const mutedColor = isDarkMat ? '#C5CBC1' : '#5C6158';
+    const borderColor = isDarkMat ? 'rgba(243, 239, 230, 0.28)' : '#D8D3C8';
+
+    ctx.fillStyle = bgTheme.color;
+    ctx.fillRect(0, 0, width, height);
+
+    if (state.bg === 'ginghamMat') {
+      ctx.fillStyle = 'rgba(164, 155, 137, 0.12)';
+      for (let gx = 0; gx < width; gx += 36) ctx.fillRect(gx, 0, 18, height);
+      for (let gy = 0; gy < height; gy += 36) ctx.fillRect(0, gy, width, 18);
+    }
+
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(32, 32, width - 64, height - 64);
+
+    // Top Editorial Masthead
+    ctx.fillStyle = inkColor;
+    ctx.font = '500 34px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText('Atelier Flora', 68, 86);
+
+    ctx.fillStyle = mutedColor;
+    ctx.font = '400 18px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(
+      `HERBARIUM KEEPSAKE  ·  ${formatPolaroidDate(state.polaroid?.date).toUpperCase()}`,
+      width - 68,
+      82
+    );
+    ctx.textAlign = 'left';
+
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(68, 110);
+    ctx.lineTo(width - 68, 110);
+    ctx.stroke();
+
+    // Composite Bouquet Artwork
+    ctx.drawImage(bouquetImg, 140, 128, 880, 1080);
+
+    // Tilted Polaroid Keepsake Frame (overlapping neatly on bottom-right side)
+    const photoSrc = getActivePolaroidPhotoSrc();
+    const captionText = (state.polaroid?.caption || '').trim() || 'Hand-tied seasonal study';
+    const dateStamp = formatPolaroidDate(state.polaroid?.date);
+    const hasPolaroidDetail = Boolean(
+      photoSrc || captionText || state.note.to.trim() || state.note.body.trim()
+    );
+
+    if (hasPolaroidDetail) {
+      let loadedPhoto = null;
+      if (photoSrc) {
+        try {
+          const isExternal = /^https?:\/\//i.test(photoSrc) && !photoSrc.startsWith(window.location.origin);
+          loadedPhoto = await loadImageForCanvas(photoSrc, { cors: isExternal });
+        } catch {
+          loadedPhoto = null;
+        }
+      }
+
+      ctx.save();
+      ctx.translate(970, 965);
+      ctx.rotate(-0.055);
+      const pw = 290;
+      const ph = 354;
+      const px = -pw / 2;
+      const py = -ph / 2;
+
+      ctx.shadowColor = 'rgba(20, 24, 20, 0.24)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetX = 4;
+      ctx.shadowOffsetY = 10;
+      ctx.fillStyle = '#FAF8F3';
+      ctx.fillRect(px, py, pw, ph);
+      ctx.shadowColor = 'transparent';
+
+      ctx.strokeStyle = '#CFC7B6';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(px, py, pw, ph);
+
+      const wx = px + 18;
+      const wy = py + 18;
+      const ww = pw - 36;
+      const wh = 250;
+
+      ctx.fillStyle = '#EDE8DA';
+      ctx.fillRect(wx, wy, ww, wh);
+
+      if (loadedPhoto) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(wx, wy, ww, wh);
+        ctx.clip();
+        const iw = loadedPhoto.naturalWidth || loadedPhoto.width;
+        const ih = loadedPhoto.naturalHeight || loadedPhoto.height;
+        const coverScale = Math.max(ww / iw, wh / ih);
+        const dw = iw * coverScale;
+        const dh = ih * coverScale;
+        ctx.drawImage(loadedPhoto, wx + (ww - dw) / 2, wy + (wh - dh) / 2, dw, dh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#5E705D';
+        ctx.font = 'italic 500 22px "Cormorant Garamond", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Atelier Flora', wx + ww / 2, wy + wh / 2 - 4);
+        ctx.fillStyle = '#6B7066';
+        ctx.font = '400 13px "JetBrains Mono", monospace';
+        ctx.fillText('PRESSED KEEPSAKE', wx + ww / 2, wy + wh / 2 + 22);
+        ctx.textAlign = 'left';
+      }
+
+      ctx.strokeStyle = '#DDD6C5';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(wx, wy, ww, wh);
+
+      ctx.fillStyle = '#1F241F';
+      ctx.font = 'italic 500 24px "Cormorant Garamond", Georgia, serif';
+      ctx.fillText(captionText.slice(0, 26), wx, wy + wh + 38);
+
+      ctx.fillStyle = '#6B7066';
+      ctx.font = '400 14px "JetBrains Mono", monospace';
+      ctx.fillText(dateStamp, wx, wy + wh + 62);
+
+      drawCanvasWaxSeal(ctx, px + pw - 36, py + ph - 32, 24, state.polaroid?.waxSeal || 'crimson');
+      ctx.restore();
+    }
+
+    // Bottom Archival Tray (Recipe + Wax-Sealed Note)
+    ctx.fillStyle = isDarkMat ? 'rgba(20, 24, 21, 0.72)' : '#EFECE4';
+    ctx.fillRect(68, 1252, width - 136, 224);
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(68, 1252, width - 136, 224);
+
+    ctx.fillStyle = mutedColor;
+    ctx.font = '500 16px "JetBrains Mono", monospace';
+    ctx.fillText(`BOTANICAL RECIPE  ·  ${total} STEMS`, 94, 1290);
+
+    const recipeEntries = getGroupedRecipeEntries().slice(0, 5);
+    ctx.fillStyle = inkColor;
+    ctx.font = '400 22px "DM Sans", sans-serif';
+    recipeEntries.forEach((entry, idx) => {
+      ctx.fillText(`${entry.count}  ${entry.label}`, 94, 1330 + idx * 30);
+    });
+
+    const toLine = state.note.to.trim();
+    const noteBody = state.note.body.trim();
+    const fromLine = state.note.from.trim();
+    const noteX = 560;
+    const maxNoteWidth = 470;
+
+    if (toLine || noteBody || fromLine) {
+      ctx.fillStyle = inkColor;
+      ctx.font = 'italic 500 26px "Cormorant Garamond", Georgia, serif';
+      if (toLine) {
+        ctx.fillText(`For ${toLine}`, noteX, 1296);
+      }
+
+      if (noteBody) {
+        ctx.fillStyle = isDarkMat ? '#E5E1D6' : '#363B34';
+        ctx.font = '400 21px "DM Sans", sans-serif';
+        const words = noteBody.split(/\s+/);
+        let line = '';
+        let lineY = toLine ? 1332 : 1298;
+        for (const word of words) {
+          const test = line ? `${line} ${word}` : word;
+          if (ctx.measureText(test).width > maxNoteWidth && line) {
+            ctx.fillText(line, noteX, lineY);
+            line = word;
+            lineY += 28;
+            if (lineY > 1420) break;
+          } else {
+            line = test;
+          }
+        }
+        if (line && lineY <= 1420) ctx.fillText(line, noteX, lineY);
+      }
+
+      if (fromLine) {
+        ctx.fillStyle = mutedColor;
+        ctx.font = '400 18px "JetBrains Mono", monospace';
+        ctx.fillText(`— ${fromLine}`, noteX, 1450);
+      }
+    }
+
+    drawCanvasWaxSeal(ctx, width - 122, 1364, 34, state.polaroid?.waxSeal || 'crimson');
+
+    const pngUrl = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = pngUrl;
+    a.download = `atelier-flora-${Date.now()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showStatus('Archival keepsake PNG downloaded');
+  } catch (err) {
+    console.error('[exportBouquetCardWithPolaroid] Export error:', err);
+    showStatus('Could not export card PNG', true);
+  } finally {
+    URL.revokeObjectURL(svgUrl);
+  }
+}
+
 function renderNotePreview() {
+  renderBaseNoteFields();
+  syncPolaroidAndSealUI();
+}
+
+function renderBaseNoteFields() {
   if (dom.noteTo.value !== state.note.to) dom.noteTo.value = state.note.to;
   if (dom.noteFrom.value !== state.note.from) dom.noteFrom.value = state.note.from;
   if (dom.noteBody.value !== state.note.body) dom.noteBody.value = state.note.body;
@@ -1853,10 +2606,22 @@ function handlePrintRecipe() {
   const msgText = escapeHTML(state.note.body.trim());
   const fromText = escapeHTML(state.note.from.trim());
   const bgTheme = resolveBackgroundTheme(state.bg, state.customBgs);
+  const photoSrc = getActivePolaroidPhotoSrc();
+  const capText = escapeHTML((state.polaroid?.caption || '').trim());
+  const dateText = escapeHTML(formatPolaroidDate(state.polaroid?.date));
+  const sealLabel = escapeHTML(WAX_SEAL_STYLES[state.polaroid?.waxSeal || 'crimson']?.label || 'Crimson Wax');
 
   dom.printDetails.innerHTML = `
-    <p><strong>Stationery:</strong> ${escapeHTML(bgTheme.label)} &nbsp;&middot;&nbsp; <strong>Wrapping:</strong> ${escapeHTML(WRAP_STYLES[state.wrap].label)} &nbsp;&middot;&nbsp; <strong>Ribbon:</strong> ${escapeHTML(RIBBON_STYLES[state.ribbon].label)}</p>
+    <p><strong>Stationery:</strong> ${escapeHTML(bgTheme.label)} &nbsp;&middot;&nbsp; <strong>Wrapping:</strong> ${escapeHTML(WRAP_STYLES[state.wrap].label)} &nbsp;&middot;&nbsp; <strong>Ribbon:</strong> ${escapeHTML(RIBBON_STYLES[state.ribbon].label)} &nbsp;&middot;&nbsp; <strong>Seal:</strong> ${sealLabel}</p>
     <ul class="recipe-list">${itemsHTML}</ul>
+    ${
+      photoSrc || capText
+        ? `<div style="margin-top: 14px; display: inline-flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid #CFC7B6; background: #FAF8F3;">
+            ${photoSrc ? `<img src="${escapeHTML(photoSrc)}" alt="Keepsake photo" style="width: 140px; height: 112px; object-fit: cover; display: block;" />` : ''}
+            <span style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.98rem;">${capText || 'Herbarium Keepsake'} · ${dateText}</span>
+          </div>`
+        : ''
+    }
     ${
       toText || msgText || fromText
         ? `<blockquote style="margin: 16px 0 0; padding-left: 12px; border-left: 2px solid #B85D43; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.15rem;">
@@ -1872,10 +2637,57 @@ function handlePrintRecipe() {
 }
 
 async function copyShareLink() {
-  const shareURL = buildShareURL(state, { forSharing: true });
+  const hasPhoto = Boolean(getActivePolaroidPhotoSrc());
+  const mode = detectBackendMode();
+  let shareURL = buildShareURL(state, { forSharing: true });
+  let statusMsg = 'Recipient keepsake link copied to clipboard';
+  let statusAlert = false;
+
+  if (mode !== 'urlFallback') {
+    const prevBtnText = dom.btnShare.textContent;
+    dom.btnShare.disabled = true;
+    dom.btnShare.textContent = 'Saving...';
+    try {
+      const saved = await saveBouquetToBackend({
+        state,
+        photoDataUrl: state.polaroid?.photoDataUrl || null,
+        photoUrl: state.polaroid?.photoUrl || null
+      });
+      if (saved?.id) {
+        if (!state.polaroid) {
+          state.polaroid = {
+            photoDataUrl: null,
+            photoUrl: saved.photoUrl || null,
+            caption: '',
+            date: getTodayISODate(),
+            waxSeal: 'crimson'
+          };
+        } else {
+          state.polaroid.photoUrl = saved.photoUrl || null;
+        }
+        const shortUrl = new URL(window.location.href);
+        shortUrl.search = '';
+        shortUrl.searchParams.set('id', saved.id);
+        shareURL = shortUrl.toString();
+        statusMsg = `Keepsake saved (?id=${saved.id}) & link copied`;
+      }
+    } catch {
+      if (hasPhoto) {
+        statusMsg = 'Copied bouquet link (upload server unavailable for photo)';
+        statusAlert = true;
+      }
+    } finally {
+      dom.btnShare.disabled = false;
+      dom.btnShare.textContent = prevBtnText;
+    }
+  } else if (hasPhoto) {
+    statusMsg = 'Static preview: copied bouquet link (photos need upload server)';
+    statusAlert = true;
+  }
+
   try {
     await navigator.clipboard.writeText(shareURL);
-    showStatus('Recipient keepsake link copied to clipboard');
+    showStatus(statusMsg, statusAlert);
   } catch {
     showStatus('Share link ready (copy from prompt)', true);
     window.prompt('Copy shareable keepsake URL:', shareURL);
@@ -2145,7 +2957,7 @@ function bindEvents() {
     }
   });
 
-  // Gift Note Inputs
+  // Gift Note & Polaroid Inputs
   const onNoteInput = () => {
     state.note.to = dom.noteTo.value;
     state.note.from = dom.noteFrom.value;
@@ -2157,9 +2969,86 @@ function bindEvents() {
   dom.noteFrom.addEventListener('input', onNoteInput);
   dom.noteBody.addEventListener('input', onNoteInput);
 
+  if (dom.photoUpload) {
+    dom.photoUpload.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showStatus('Please choose an image file (JPG, PNG, or WebP)', true);
+        e.target.value = '';
+        return;
+      }
+      try {
+        showStatus('Optimizing Polaroid photo...');
+        const compressed = await compressImageFile(file);
+        state.polaroid.photoDataUrl = compressed;
+        state.polaroid.photoUrl = null;
+        if (!state.polaroid.date) {
+          state.polaroid.date = getTodayISODate();
+        }
+        persistState();
+        renderNotePreview();
+        const approxKb = Math.max(1, Math.round((compressed.length * 3) / 4 / 1024));
+        showStatus(`Polaroid photo attached (~${approxKb} KB)`);
+      } catch {
+        showStatus('Could not read that image file', true);
+      } finally {
+        e.target.value = '';
+      }
+    });
+  }
+
+  if (dom.btnRemovePhoto) {
+    dom.btnRemovePhoto.addEventListener('click', () => {
+      state.polaroid.photoDataUrl = null;
+      state.polaroid.photoUrl = null;
+      persistState();
+      renderNotePreview();
+      showStatus('Polaroid photo removed');
+    });
+  }
+
+  const onPolaroidMetaInput = () => {
+    state.polaroid.caption = (dom.photoCaption?.value || '').slice(0, 44);
+    state.polaroid.date = (dom.photoDate?.value || '').slice(0, 24) || getTodayISODate();
+    persistState();
+    renderNotePreview();
+  };
+  dom.photoCaption?.addEventListener('input', onPolaroidMetaInput);
+  dom.photoDate?.addEventListener('input', onPolaroidMetaInput);
+  dom.photoDate?.addEventListener('change', onPolaroidMetaInput);
+
+  dom.sealOptions?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-seal-id]');
+    if (!btn) return;
+    const sealId = btn.dataset.sealId;
+    if (WAX_SEAL_STYLES[sealId]) {
+      state.polaroid.waxSeal = sealId;
+      persistState();
+      renderNotePreview();
+    }
+  });
+
+  // Two-Stage Tucked Polaroid Card & 3D Flip Modal Handlers
+  dom.canvasGiftCard?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openPolaroidModal();
+  });
+
+  dom.polaroidCard3d?.addEventListener('click', togglePolaroidFlip);
+  dom.polaroidCard3d?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      togglePolaroidFlip();
+    }
+  });
+  dom.btnPolaroidFlip?.addEventListener('click', togglePolaroidFlip);
+  dom.btnPolaroidClose?.addEventListener('click', closePolaroidModal);
+  dom.polaroidScrim?.addEventListener('click', closePolaroidModal);
+
   dom.stageViewport.addEventListener('pointerdown', (e) => {
     if (state.keepsakeMode) return;
-    if (!e.target.closest('.stem-slot')) {
+    if (!e.target.closest('.stem-slot') && !e.target.closest('.canvas-gift-card')) {
       selectStem(null);
     }
   });
@@ -2245,7 +3134,7 @@ function bindEvents() {
   dom.btnEmptySample.addEventListener('click', loadSampleStudy);
   dom.btnRebalance.addEventListener('click', rebalanceBouquet);
   dom.btnShare.addEventListener('click', copyShareLink);
-  dom.btnExport.addEventListener('click', exportBouquetCard);
+  dom.btnExport.addEventListener('click', exportBouquetCardWithPolaroid);
   dom.btnPrint.addEventListener('click', handlePrintRecipe);
 
   dom.btnPreviewKeepsake.addEventListener('click', () => {
@@ -2255,14 +3144,23 @@ function bindEvents() {
     renderAll();
   });
 
-  dom.btnKeepsakeDownload.addEventListener('click', exportBouquetCard);
+  dom.btnKeepsakeDownload.addEventListener('click', exportBouquetCardWithPolaroid);
   dom.btnKeepsakeCreate.addEventListener('click', () => {
+    closePolaroidModal();
     state.keepsakeMode = false;
     persistState();
     renderAll();
   });
 
   window.addEventListener('keydown', (e) => {
+    if (polaroidModalState.open) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closePolaroidModal();
+      }
+      return;
+    }
+
     if (state.keepsakeMode) return;
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -2283,5 +3181,66 @@ function bindEvents() {
   });
 }
 
+async function hydrateRemoteBouquet(id) {
+  showStatus('Opening shared bouquet keepsake...');
+  try {
+    const loaded = await loadBouquetFromBackend(id);
+    if (!loaded || !loaded.state) {
+      showStatus('Shared bouquet not found', true);
+      state.keepsakeMode = false;
+      renderAll();
+      return;
+    }
+
+    const remote = loaded.state;
+    const validStems = Array.isArray(remote.stems)
+      ? remote.stems
+          .map((s, idx) => normalizeStemRecord(s, idx, state.customColors))
+          .filter(Boolean)
+          .slice(0, MAX_STEMS)
+      : [];
+    normalizeLayerOrders(validStems);
+
+    const roseHex = normalizeHex(remote.roseVariant);
+    const tulipHex = normalizeHex(remote.tulipVariant);
+    const bgHex = normalizeHex(remote.bg);
+    const rawSeal = remote.polaroid?.waxSeal;
+
+    state.stems = validStems;
+    state.bg = BG_STYLES[remote.bg] ? remote.bg : bgHex || 'cotton';
+    state.wrap = WRAP_STYLES[remote.wrap] ? remote.wrap : 'kraft';
+    state.ribbon = RIBBON_STYLES[remote.ribbon] ? remote.ribbon : 'ballet';
+    state.roseVariant = roseHex || (ROSE_PALETTES[remote.roseVariant] ? remote.roseVariant : 'blush');
+    state.roseShape = remote.roseShape === 'garden' ? 'garden' : 'classic';
+    state.tulipVariant = tulipHex || (TULIP_PALETTES[remote.tulipVariant] ? remote.tulipVariant : 'coral');
+    state.note = {
+      to: String(remote.note?.to || '').slice(0, 32),
+      body: String(remote.note?.body || '').slice(0, 140),
+      from: String(remote.note?.from || '').slice(0, 32)
+    };
+    state.polaroid = {
+      photoDataUrl: null,
+      photoUrl: loaded.photoUrl || remote.polaroid?.photoUrl || null,
+      caption: String(remote.polaroid?.caption || '').slice(0, 44),
+      date: String(remote.polaroid?.date || getTodayISODate()).slice(0, 24),
+      waxSeal: rawSeal && WAX_SEAL_STYLES[rawSeal] ? rawSeal : 'crimson'
+    };
+    state.selectedUid = null;
+    state.nextUidCounter = Number(remote.nextUidCounter) || validStems.length + 1;
+    state.nextSeed = Number(remote.nextSeed) || validStems.length + 1;
+    state.keepsakeMode = new URLSearchParams(window.location.search).get('edit') !== '1';
+
+    persistState({ preserveRemoteUrl: true });
+    renderAll();
+    showStatus('Keepsake ready · tap card to open & flip');
+  } catch (err) {
+    console.error('[hydrateRemoteBouquet] Load failed:', err);
+    showStatus('Could not load shared bouquet', true);
+  }
+}
+
 bindEvents();
 renderAll();
+if (activeRemoteId) {
+  hydrateRemoteBouquet(activeRemoteId);
+}

@@ -864,3 +864,116 @@ export function renderRibbonSVG(ribbonId = 'ballet', wrapId = 'kraft') {
     </svg>
   `;
 }
+
+// ============================================================================
+// ARTISANAL WAX SEALS (Organic poured silhouette, zero circle primitives)
+// ============================================================================
+
+export const WAX_SEAL_ORDER = ['crimson', 'gold', 'sage', 'quartz', 'navy'];
+
+export const WAX_SEAL_STYLES = {
+  crimson: {
+    id: 'crimson',
+    label: 'Crimson Wax',
+    main: '#9E2A32',
+    light: '#CC5C64',
+    deep: '#5E1218',
+    rim: '#7C1C23',
+    emblem: '#E7B0A9',
+    swatch: '#9E2A32',
+  },
+  gold: {
+    id: 'gold',
+    label: 'Antique Gold',
+    main: '#C19A49',
+    light: '#E7CB7F',
+    deep: '#7E5E1E',
+    rim: '#9A762A',
+    emblem: '#F9EBC1',
+    swatch: '#C19A49',
+  },
+  sage: {
+    id: 'sage',
+    label: 'Sage Wax',
+    main: '#526E55',
+    light: '#82A085',
+    deep: '#2F4532',
+    rim: '#3D5740',
+    emblem: '#D1E3D2',
+    swatch: '#526E55',
+  },
+  quartz: {
+    id: 'quartz',
+    label: 'Rose Quartz',
+    main: '#C8838F',
+    light: '#E9B3BC',
+    deep: '#8C4B57',
+    rim: '#A6616D',
+    emblem: '#FADFE4',
+    swatch: '#C8838F',
+  },
+  navy: {
+    id: 'navy',
+    label: 'Dusty Navy',
+    main: '#34475E',
+    light: '#5F7692',
+    deep: '#1B2939',
+    rim: '#26384B',
+    emblem: '#C2D1E3',
+    swatch: '#34475E',
+  },
+};
+
+/**
+ * Generates an embossed, irregular hand-poured SVG Wax Seal.
+ * Uses only organic <path> geometry (zero <circle> primitives).
+ */
+export function renderWaxSealSVG(sealId = 'crimson', idSuffix = 'card') {
+  const s = WAX_SEAL_STYLES[sealId] || WAX_SEAL_STYLES.crimson;
+  const uid = String(idSuffix).replace(/[^A-Za-z0-9_-]/g, '') || 'card';
+
+  return `
+    <svg viewBox="0 0 84 84" class="wax-seal-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <radialGradient id="wax-body-${uid}" cx="36%" cy="32%" r="68%">
+          <stop offset="0%" stop-color="${s.light}" />
+          <stop offset="48%" stop-color="${s.main}" />
+          <stop offset="100%" stop-color="${s.deep}" />
+        </radialGradient>
+        <radialGradient id="wax-well-${uid}" cx="62%" cy="64%" r="68%">
+          <stop offset="0%" stop-color="${s.light}" stop-opacity="0.72" />
+          <stop offset="55%" stop-color="${s.rim}" />
+          <stop offset="100%" stop-color="${s.deep}" />
+        </radialGradient>
+      </defs>
+
+      <!-- Soft Cast Drop Shadow Below Wax -->
+      <path d="M 43 11 C 54 9, 64 14, 70 22 C 77 30, 79 42, 74 52 C 71 62, 65 71, 54 75 C 43 79, 31 78, 22 71 C 13 64, 8 53, 10 42 C 11 31, 17 19, 27 14 C 33 11, 38 11, 43 11 Z" fill="#1F241F" fill-opacity="0.22" transform="translate(1.5, 2.2)" />
+
+      <!-- Irregular Hand-Poured Outer Wax Silhouette -->
+      <path d="M 42 9 C 52 8, 62 12, 69 20 C 74 26, 77 35, 76 44 C 75 51, 72 56, 69 62 C 64 69, 57 74, 48 76 C 39 78, 30 77, 22 72 C 15 67, 10 59, 9 50 C 8 41, 10 31, 16 23 C 22 15, 32 10, 42 9 Z" fill="url(#wax-body-${uid})" stroke="${s.deep}" stroke-opacity="0.45" stroke-width="1" />
+
+      <!-- Organic Rim Swell Highlights -->
+      <path d="M 16 34 C 19 20, 31 12, 46 12 C 56 12, 64 16, 68 23" fill="none" stroke="${s.light}" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
+      <path d="M 22 69 C 34 75, 50 75, 62 67" fill="none" stroke="${s.deep}" stroke-width="1.8" stroke-linecap="round" opacity="0.55" />
+
+      <!-- Recessed Inner Brass-Stamp Well -->
+      <path d="M 42 18 C 55 18, 66 28, 66 42 C 66 56, 55 66, 42 66 C 28 66, 18 56, 18 42 C 18 28, 28 18, 42 18 Z" fill="url(#wax-well-${uid})" stroke="${s.light}" stroke-opacity="0.45" stroke-width="1.1" />
+      <path d="M 42 21 C 53 21, 63 30, 63 42 C 63 53, 53 63, 42 63 C 30 63, 21 53, 21 42 C 21 30, 30 21, 42 21 Z" fill="none" stroke="${s.deep}" stroke-opacity="0.65" stroke-width="1.2" />
+
+      <!-- Embossed Botanical Sprig Crest Inside Seal -->
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Main Stem Shadow + Relief -->
+        <path d="M 42 56 C 41 48, 42 38, 43 28" stroke="${s.deep}" stroke-width="2.1" opacity="0.55" transform="translate(0.7, 0.8)" />
+        <path d="M 42 56 C 41 48, 42 38, 43 28" stroke="${s.emblem}" stroke-width="1.6" opacity="0.88" />
+        <!-- Left & Right Botanical Leaves -->
+        <path d="M 42 48 C 36 47, 32 43, 31 38 C 36 38, 40 42, 42 48 Z" fill="${s.emblem}" fill-opacity="0.82" stroke="${s.deep}" stroke-opacity="0.35" stroke-width="0.6" />
+        <path d="M 42 45 C 48 44, 52 40, 53 35 C 48 35, 44 39, 42 45 Z" fill="${s.emblem}" fill-opacity="0.82" stroke="${s.deep}" stroke-opacity="0.35" stroke-width="0.6" />
+        <path d="M 42 38 C 37 36, 34 32, 34 28 C 38 29, 41 33, 42 38 Z" fill="${s.emblem}" fill-opacity="0.78" stroke="${s.deep}" stroke-opacity="0.35" stroke-width="0.6" />
+        <!-- Crown Petal Trio -->
+        <path d="M 43 28 C 40 24, 41 21, 43 21 C 45 21, 46 24, 43 28 Z" fill="${s.emblem}" fill-opacity="0.9" />
+        <path d="M 43 28 C 46 25, 49 25, 49 27 C 48 29, 45 29, 43 28 Z" fill="${s.emblem}" fill-opacity="0.78" />
+      </g>
+    </svg>
+  `;
+}

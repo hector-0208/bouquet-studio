@@ -171,12 +171,12 @@
           </ul>
         </section>
 
-        <!-- Section 04: Botanical Gift Note -->
+        <!-- Section 04: Botanical Gift Note & Polaroid -->
         <section class="tray-section tray-section--note" aria-labelledby="heading-note">
           <div class="section-header">
             <h2 id="heading-note" class="section-title">
               <span class="section-index">04</span>
-              Gift Note
+              Gift Note &amp; Polaroid
             </h2>
             <span class="section-hint" id="note-char-count">0 / 140</span>
           </div>
@@ -196,6 +196,34 @@
               <span class="field-label">Card Message</span>
               <textarea id="note-body" class="text-area" rows="2" maxlength="140" placeholder="Short typographic note tucked into the stems..."></textarea>
             </label>
+
+            <!-- Polaroid Photo & Keepsake Controls -->
+            <div class="polaroid-editor-box">
+              <div class="polaroid-upload-row">
+                <label class="photo-upload-btn" for="photo-upload">
+                  <span id="photo-upload-label">Attach Photo</span>
+                </label>
+                <input id="photo-upload" class="sr-only-input" type="file" accept="image/*" />
+                <button type="button" class="mini-btn mini-btn--danger" id="btn-remove-photo" hidden>Remove</button>
+                <span class="photo-status-meta" id="photo-status-meta">Optional · fits on front of card</span>
+              </div>
+
+              <div class="note-row">
+                <label class="field-group" for="photo-caption">
+                  <span class="field-label">Photo Caption</span>
+                  <input id="photo-caption" class="text-input" type="text" maxlength="44" placeholder="A Sunday market memory..." />
+                </label>
+                <label class="field-group" for="photo-date">
+                  <span class="field-label">Date Stamp</span>
+                  <input id="photo-date" class="text-input text-input--mono" type="date" />
+                </label>
+              </div>
+
+              <div class="seal-selector-group">
+                <span class="field-label">Wax Seal</span>
+                <div class="swatch-row swatch-row--compact" id="seal-options" role="radiogroup" aria-label="Wax seal color"></div>
+              </div>
+            </div>
           </div>
         </section>
       </aside>
@@ -256,13 +284,90 @@
             <!-- Layer 4: Organic Hand-Tied Ribbon & Bow (z-index: 62, pointer-events: none) -->
             <div class="bouquet-layer bouquet-ribbon" id="ribbon-layer" aria-hidden="true"></div>
 
-            <!-- Tactile Tilted Gift Note Card -->
-            <aside class="canvas-gift-card" id="canvas-gift-card" aria-label="Gift card preview" hidden>
-              <span class="card-pin" aria-hidden="true"></span>
-              <p class="gift-to" id="preview-to"></p>
-              <p class="gift-message" id="preview-message"></p>
-              <p class="gift-from" id="preview-from"></p>
-            </aside>
+            <!-- Tactile Tilted Polaroid Keepsake Card (Click to pull out & flip) -->
+            <button
+              type="button"
+              class="canvas-gift-card polaroid-tucked"
+              id="canvas-gift-card"
+              aria-label="Open Polaroid photo and note card"
+              hidden
+            >
+              <span class="polaroid-tucked-well">
+                <img id="tucked-photo-img" class="polaroid-tucked-img" alt="Attached keepsake memory" hidden />
+                <span id="tucked-note-preview" class="polaroid-tucked-stationery">
+                  <span class="polaroid-tucked-to" id="preview-to"></span>
+                  <span class="polaroid-tucked-msg" id="preview-message"></span>
+                  <span class="polaroid-tucked-from" id="preview-from"></span>
+                </span>
+              </span>
+              <span class="polaroid-tucked-footer">
+                <span class="polaroid-tucked-caption" id="tucked-caption">Atelier Keepsake</span>
+                <span class="polaroid-tucked-date" id="tucked-date"></span>
+              </span>
+              <span class="polaroid-tucked-seal" id="tucked-wax-pip" aria-hidden="true"></span>
+              <span class="tucked-tap-hint" id="tucked-tap-hint">Tap card to open &amp; flip</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Stage 1 & 2 Enlarged 3D Flippable Polaroid Modal -->
+        <div class="polaroid-modal" id="polaroid-modal" hidden>
+          <div class="polaroid-scrim" id="polaroid-scrim" aria-hidden="true"></div>
+          <div class="polaroid-dialog" role="dialog" aria-modal="true" aria-labelledby="polaroid-front-caption">
+            <div class="polaroid-scene">
+              <div
+                class="polaroid-card-3d"
+                id="polaroid-card-3d"
+                tabindex="0"
+                role="button"
+                aria-pressed="false"
+                aria-label="Flip card between photo front and wax-sealed note back"
+              >
+                <!-- Front Face: Polaroid Photo + Handwritten Caption & Date Strip -->
+                <div class="polaroid-face polaroid-face--front">
+                  <div class="polaroid-photo-well">
+                    <img id="polaroid-front-img" class="polaroid-front-img" alt="Keepsake bouquet photograph" hidden />
+                    <div class="polaroid-crest-empty" id="polaroid-crest-empty">
+                      <svg viewBox="0 0 120 96" class="polaroid-crest-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M 60 76 C 59 58, 60 40, 61 24" fill="none" stroke="#5E705D" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M 60 62 C 48 60, 41 53, 39 45 C 48 45, 55 52, 60 62 Z" fill="#8A9C86" fill-opacity="0.48" stroke="#526350" stroke-width="0.9"/>
+                        <path d="M 60 56 C 72 54, 79 47, 81 39 C 72 39, 65 46, 60 56 Z" fill="#8A9C86" fill-opacity="0.48" stroke="#526350" stroke-width="0.9"/>
+                        <path d="M 60 43 C 51 40, 46 34, 46 28 C 53 30, 58 35, 60 43 Z" fill="#A4B4A0" fill-opacity="0.52" stroke="#526350" stroke-width="0.85"/>
+                        <path d="M 61 24 C 54 18, 55 11, 61 10 C 67 11, 68 18, 61 24 Z" fill="#D58A94" fill-opacity="0.78" stroke="#9B5360" stroke-width="0.9"/>
+                        <path d="M 61 24 C 66 19, 73 20, 72 25 C 71 29, 65 28, 61 24 Z" fill="#E3AAB2" fill-opacity="0.72" stroke="#9B5360" stroke-width="0.8"/>
+                        <path d="M 61 24 C 55 20, 49 21, 50 26 C 51 30, 57 29, 61 24 Z" fill="#E3AAB2" fill-opacity="0.72" stroke="#9B5360" stroke-width="0.8"/>
+                      </svg>
+                      <span class="polaroid-crest-title">Atelier Flora</span>
+                      <span class="polaroid-crest-sub">Herbarium Keepsake · Flip to read note</span>
+                    </div>
+                    <span class="polaroid-photo-vignette" aria-hidden="true"></span>
+                  </div>
+                  <div class="polaroid-strip">
+                    <p class="polaroid-caption" id="polaroid-front-caption">Hand-tied seasonal study</p>
+                    <p class="polaroid-date" id="polaroid-front-date"></p>
+                  </div>
+                </div>
+
+                <!-- Back Face: Botanical Stationery Note + Embossed Wax Seal -->
+                <div class="polaroid-face polaroid-face--back">
+                  <div class="polaroid-note-frame">
+                    <div class="polaroid-note-top-meta">Atelier Flora · Botanical Keepsake</div>
+                    <p class="polaroid-back-to" id="polaroid-back-to"></p>
+                    <p class="polaroid-back-body" id="polaroid-back-body"></p>
+                    <div class="polaroid-back-footer">
+                      <p class="polaroid-back-from" id="polaroid-back-from"></p>
+                      <div class="polaroid-wax-mount" id="polaroid-wax-mount" aria-hidden="true"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="polaroid-controls">
+              <button type="button" class="action-btn action-btn--primary" id="btn-polaroid-flip">Flip to Note</button>
+              <button type="button" class="action-btn" id="btn-polaroid-close">Tuck Back</button>
+            </div>
+            <p class="polaroid-modal-hint">Click card to flip · Press Esc to tuck back</p>
           </div>
         </div>
 

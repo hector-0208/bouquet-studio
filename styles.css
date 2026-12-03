@@ -794,6 +794,81 @@ textarea:focus-visible,
   opacity: 0.72;
 }
 
+.text-input--mono {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+/* Section 04 Polaroid & Wax Seal Controls */
+.sr-only-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.polaroid-editor-box {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.polaroid-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.photo-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid var(--accent-sage);
+  background-color: var(--bg-paper);
+  color: var(--accent-sage);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.photo-upload-btn:hover {
+  background-color: var(--accent-sage);
+  color: var(--bg-paper);
+}
+
+.mini-btn--danger {
+  border-color: var(--accent-terracotta);
+  color: var(--accent-terracotta);
+}
+
+.mini-btn--danger:hover {
+  background-color: var(--accent-terracotta);
+  color: var(--bg-paper);
+}
+
+.photo-status-meta {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--ink-muted);
+}
+
+.seal-selector-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
 /* Center/Right Stationery Composition Mat */
 .canvas-pane {
   --mat-bg: var(--bg-paper);
@@ -1022,21 +1097,433 @@ textarea:focus-visible,
   font-size: 0.82rem;
 }
 
-/* Tactile Tilted Canvas Gift Card (Positioned clear of right swallowtail) */
-.canvas-gift-card {
+/* Tactile Tilted Polaroid Keepsake Card (Tucked beside the wrap ribbon) */
+.canvas-gift-card,
+.polaroid-tucked {
   position: absolute;
-  right: -14px;
-  bottom: 6px;
+  right: -10px;
+  bottom: 8px;
   z-index: 70;
-  width: 184px;
-  padding: 13px 15px 14px;
+  width: 150px;
+  padding: 8px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
   background-color: #FAF8F3;
   border: 1px solid #CFC7B6;
-  box-shadow: 0 4px 14px rgba(31, 36, 31, 0.1);
-  transform: rotate(-3.2deg);
+  box-shadow: 0 6px 18px rgba(31, 36, 31, 0.14);
+  transform: rotate(-3.4deg);
+  pointer-events: auto;
+  cursor: pointer;
+  color: #1F241F;
+  transition: transform 0.28s cubic-bezier(0.22, 1.15, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.polaroid-tucked[hidden],
+.polaroid-modal[hidden],
+[hidden] {
+  display: none !important;
+}
+
+.polaroid-tucked:hover,
+.polaroid-tucked:focus-visible {
+  transform: rotate(-1.5deg) translateY(-5px) scale(1.025);
+  box-shadow: 0 12px 26px rgba(31, 36, 31, 0.2);
+  outline: none;
+}
+
+.polaroid-tucked-well {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  aspect-ratio: 1 / 0.92;
+  background-color: #F2EEE4;
+  border: 1px solid rgba(164, 155, 137, 0.32);
+  overflow: hidden;
+}
+
+.polaroid-tucked-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.polaroid-tucked-stationery {
+  padding: 9px 9px 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  height: 100%;
+  background: radial-gradient(circle at 25% 20%, #FDFBF7, #F1ECE0);
+}
+
+.polaroid-tucked-to {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #1F241F;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.polaroid-tucked-msg {
+  font-size: 0.67rem;
+  line-height: 1.32;
+  color: #464B43;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.polaroid-tucked-from {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  color: #6B7066;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.polaroid-tucked-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 2px;
+}
+
+.polaroid-tucked-caption {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.76rem;
+  line-height: 1.15;
+  color: #2A2E28;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.polaroid-tucked-date {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
+  color: #787D73;
+}
+
+.polaroid-tucked-seal {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 24px;
+  height: 24px;
   pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(31, 36, 31, 0.25));
+}
+
+.polaroid-tucked-seal svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.tucked-tap-hint {
+  position: absolute;
+  left: 50%;
+  bottom: -24px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 2px 8px;
+  background-color: rgba(250, 248, 243, 0.92);
+  border: 1px solid #CFC7B6;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.04em;
+  color: #464B43;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+}
+
+.polaroid-tucked:hover .tucked-tap-hint,
+body.is-keepsake .tucked-tap-hint {
+  opacity: 0.92;
+}
+
+/* Stage 1 & Stage 2 Enlarged 3D Flippable Polaroid Modal */
+.polaroid-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.polaroid-scrim {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(24, 27, 23, 0.54);
+  backdrop-filter: blur(4px);
+  animation: scrimFadeIn 0.25s ease forwards;
+}
+
+@keyframes scrimFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.polaroid-dialog {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 372px;
+  animation: cardPullOut 0.38s cubic-bezier(0.22, 1.12, 0.36, 1) forwards;
+}
+
+@keyframes cardPullOut {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.86) rotate(-3deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+.polaroid-scene {
+  width: 100%;
+  aspect-ratio: 3 / 3.72;
+  perspective: 1200px;
+}
+
+.polaroid-card-3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.22, 1.12, 0.36, 1);
+  cursor: pointer;
+}
+
+.polaroid-card-3d.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.polaroid-card-3d:focus-visible {
+  outline: 2px solid #FAF8F3;
+  outline-offset: 6px;
+}
+
+.polaroid-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background-color: #FAF8F3;
+  border: 1px solid #D3CCB9;
+  box-shadow:
+    0 22px 48px rgba(15, 18, 15, 0.36),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.65);
   color: #1F241F;
 }
+
+.polaroid-face--front {
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.polaroid-photo-well {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  background-color: #EFECE4;
+  border: 1px solid #DDD6C5;
+  overflow: hidden;
+}
+
+.polaroid-front-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.polaroid-photo-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 28px rgba(31, 36, 31, 0.16);
+}
+
+.polaroid-crest-empty {
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  background: radial-gradient(circle at 50% 42%, #FAF8F3, #EAE4D7);
+}
+
+.polaroid-crest-svg {
+  width: 112px;
+  height: 90px;
+}
+
+.polaroid-crest-title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #2A3029;
+}
+
+.polaroid-crest-sub {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6B7066;
+}
+
+.polaroid-strip {
+  padding: 14px 4px 2px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.polaroid-caption {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.18rem;
+  line-height: 1.2;
+  color: #1F241F;
+}
+
+.polaroid-date {
+  margin: 0;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: #6B7066;
+}
+
+/* Back Face (Stationery Note + Wax Seal) */
+.polaroid-face--back {
+  transform: rotateY(180deg);
+  padding: 18px;
+  background: linear-gradient(155deg, #FCFBF7 0%, #F4EFE3 100%);
+  display: flex;
+}
+
+.polaroid-note-frame {
+  position: relative;
+  flex: 1;
+  padding: 18px 20px 22px;
+  border: 1px solid #CFC7B6;
+  outline: 1px solid rgba(207, 199, 182, 0.5);
+  outline-offset: -5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.polaroid-note-top-meta {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7A7E74;
+  border-bottom: 1px solid rgba(207, 199, 182, 0.65);
+  padding-bottom: 8px;
+}
+
+.polaroid-back-to {
+  margin: 14px 0 6px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.32rem;
+  font-weight: 500;
+  color: #1F241F;
+}
+
+.polaroid-back-body {
+  margin: 0;
+  flex: 1;
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  line-height: 1.56;
+  color: #363B34;
+  white-space: pre-wrap;
+  overflow-y: auto;
+}
+
+.polaroid-back-footer {
+  margin-top: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.polaroid-back-from {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: #5C6158;
+}
+
+.polaroid-wax-mount {
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+  transform: rotate(-8deg);
+}
+
+.polaroid-wax-mount svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.polaroid-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.polaroid-modal-hint {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: rgba(250, 248, 243, 0.85);
+}
+
+/* Tactile Tilted Canvas Gift Card Legacy Fallback */
+.canvas-gift-card-unused-marker { display: none; }
 
 .canvas-gift-card[hidden] {
   display: none;
@@ -1467,11 +1954,170 @@ body.is-keepsake-mode .canvas-pane.is-dark-mat .keepsake-actions .action-btn--pr
   .note-row {
     grid-template-columns: 1fr;
   }
+}
 
-  .canvas-gift-card {
-    position: static;
+@media (max-width: 640px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  .studio-header {
+    padding: 12px 14px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .header-actions {
     width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .header-actions .action-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 7px 10px;
+    font-size: 0.72rem;
+  }
+
+  .studio-tray {
+    padding: 14px;
+  }
+
+  .stage-viewport {
+    padding: 10px 8px 34px;
+  }
+
+  .bouquet-stage {
+    width: min(92vw, 390px);
+    height: auto;
+    aspect-ratio: 440 / 540;
+  }
+
+  /* Keep the tilted Polaroid nestled on the bouquet in portrait without overflowing right edge */
+  .canvas-gift-card,
+  .polaroid-tucked {
+    right: 4px;
+    bottom: 6px;
+    width: 112px;
+    padding: 6px 6px 8px;
+    transform: rotate(-2.4deg);
+  }
+
+  .polaroid-tucked-seal {
+    width: 19px;
+    height: 19px;
+    right: 3px;
+    bottom: 3px;
+  }
+
+  .polaroid-tucked-caption {
+    font-size: 0.66rem;
+  }
+
+  .polaroid-tucked-date {
+    font-size: 0.5rem;
+  }
+
+  .tucked-tap-hint {
+    bottom: -21px;
+    font-size: 0.52rem;
+    padding: 2px 6px;
+  }
+
+  /* Responsive Keepsake Mode Header & Above-the-Fold Presentation */
+  body.is-keepsake .keepsake-header {
+    padding: 18px 16px 4px;
+  }
+
+  body.is-keepsake .keepsake-heading {
+    font-size: 1.55rem;
+  }
+
+  body.is-keepsake .stage-viewport {
+    padding-top: 4px;
+    padding-bottom: 26px;
+  }
+
+  body.is-keepsake .keepsake-actions {
+    padding: 6px 14px 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  body.is-keepsake .keepsake-actions .action-btn {
+    width: 100%;
+    max-width: 310px;
+    justify-content: center;
+  }
+
+  /* Responsive Stage 1/2 Polaroid Modal */
+  .polaroid-modal {
+    padding: 14px;
+  }
+
+  .polaroid-dialog {
+    max-width: min(90vw, 340px);
+    gap: 11px;
+  }
+
+  .polaroid-face--front {
+    padding: 13px 13px 15px;
+  }
+
+  .polaroid-face--back {
+    padding: 13px;
+  }
+
+  .polaroid-note-frame {
+    padding: 13px 14px 16px;
+  }
+
+  .polaroid-caption {
+    font-size: 1.02rem;
+  }
+
+  .polaroid-back-to {
+    font-size: 1.12rem;
     margin-top: 10px;
+  }
+
+  .polaroid-back-body {
+    font-size: 0.94rem;
+    line-height: 1.46;
+  }
+
+  .polaroid-wax-mount {
+    width: 54px;
+    height: 54px;
+  }
+
+  .polaroid-controls {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .polaroid-controls .action-btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .inspector-bar {
+    width: calc(100% - 16px);
+    left: 8px;
+    right: 8px;
     transform: none;
+    bottom: 8px;
+    padding: 10px;
+  }
+}
+
+@media print {
+  .polaroid-modal,
+  .tucked-tap-hint {
+    display: none !important;
   }
 }
