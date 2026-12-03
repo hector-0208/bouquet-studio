@@ -13,15 +13,20 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Subtle Paper Grain Filter Definition -->
+  <!-- SVG Filters: Paper Grain Overlay & Hand-Pressed Paper Tooth Edge Displacement -->
   <svg class="sr-only-defs" aria-hidden="true" width="0" height="0">
     <defs>
       <filter id="herbarium-grain" x="0%" y="0%" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" result="noise" />
         <feColorMatrix type="saturate" values="0" in="noise" result="monoNoise" />
         <feComponentTransfer in="monoNoise" result="softNoise">
-          <feFuncA type="table" tableValues="0 0.045" />
+          <feFuncA type="table" tableValues="0 0.042" />
         </feComponentTransfer>
+      </filter>
+
+      <filter id="paper-tooth" x="-6%" y="-6%" width="112%" height="112%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.042" numOctaves="2" seed="7" result="toothNoise" />
+        <feDisplacementMap in="SourceGraphic" in2="toothNoise" scale="1.35" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </defs>
   </svg>
@@ -40,7 +45,7 @@
         </span>
         <div class="brand-titles">
           <h1 class="brand-name">Atelier Flora</h1>
-          <p class="brand-subtitle">Botanical Composition Bench &middot; Herbarium Ed.</p>
+          <p class="brand-subtitle">Botanical Bouquet Keepsake Studio</p>
         </div>
       </div>
 
@@ -52,7 +57,7 @@
           <span class="counter-label">STEMS</span>
         </div>
 
-        <button type="button" class="action-btn" id="btn-clear" title="Clear all stems from bench">
+        <button type="button" class="action-btn" id="btn-clear" title="Clear all stems from bouquet">
           <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 6h12" />
             <path d="M8 6V4h4v2" />
@@ -101,7 +106,7 @@
               <span class="section-index">01</span>
               Specimen Drawer
             </h2>
-            <span class="section-hint">Click to add stem</span>
+            <span class="section-hint">Select hue &amp; add stem</span>
           </div>
           <div class="specimen-list" id="specimen-list">
             <!-- Populated dynamically by app.js -->
@@ -126,8 +131,8 @@
           </div>
 
           <div class="control-group">
-            <span class="control-label">Binding Ribbon</span>
-            <div class="swatch-grid swatch-grid--three" id="ribbon-options" role="radiogroup" aria-label="Ribbon style">
+            <span class="control-label">Hand-Tied Ribbon</span>
+            <div class="swatch-grid" id="ribbon-options" role="radiogroup" aria-label="Ribbon style">
               <!-- Populated dynamically by app.js -->
             </div>
           </div>
@@ -172,7 +177,7 @@
         </section>
       </aside>
 
-      <!-- Center/Right Drafting Canvas -->
+      <!-- Center/Right Cotton-Paper Composition Mat -->
       <section class="canvas-pane" aria-label="Bouquet composition workbench">
         <!-- Subtle Paper Grain Texture Layer -->
         <div class="paper-grain-overlay" aria-hidden="true">
@@ -181,15 +186,11 @@
           </svg>
         </div>
 
-        <!-- Canvas Drafting Header -->
+        <!-- Minimal Top Mat Controls -->
         <div class="canvas-topbar">
-          <div class="plate-label">
-            <span>PLATE NO. 01</span>
-            <span class="plate-dot">&middot;</span>
-            <span>ORIGIN (50%, 88%)</span>
-          </div>
+          <span class="mat-caption">Hand-Tied Keepsake</span>
           <div class="canvas-quick-actions">
-            <button type="button" class="mini-btn" id="btn-sample" title="Load a balanced 5-stem sample composition">
+            <button type="button" class="mini-btn" id="btn-sample" title="Load sample keepsake bouquet">
               Sample Study
             </button>
             <button type="button" class="mini-btn" id="btn-rebalance" title="Reset manual rotation and layer nudges">
@@ -198,20 +199,9 @@
           </div>
         </div>
 
-        <!-- Tactile Composition Stage -->
+        <!-- Clean Cotton-Paper Composition Stage -->
         <div class="stage-viewport" id="stage-viewport">
           <div class="bouquet-stage" id="bouquet-stage" tabindex="-1">
-            <!-- Architectural Drafting Crosshairs -->
-            <div class="drafting-guides" aria-hidden="true">
-              <span class="guide-corner guide-corner--tl"></span>
-              <span class="guide-corner guide-corner--tr"></span>
-              <span class="guide-corner guide-corner--bl"></span>
-              <span class="guide-corner guide-corner--br"></span>
-              <div class="tie-axis-line">
-                <span class="tie-axis-tag">TIE-POINT</span>
-              </div>
-            </div>
-
             <!-- Empty Bench State -->
             <div class="empty-stage-state" id="empty-state" hidden>
               <svg viewBox="0 0 64 64" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -220,24 +210,24 @@
                 <path d="M32 19C40 19 44 12 44 6C38 6 32 11 32 19Z" />
                 <path d="M23 44H41" stroke-dasharray="2 3" />
               </svg>
-              <p class="empty-title">Drafting bench is clear</p>
-              <p class="empty-copy">Select botanical specimens on the left to build a hand-tied arrangement up to 15 stems.</p>
+              <p class="empty-title">Begin a new bouquet</p>
+              <p class="empty-copy">Choose stems from the specimen drawer to gather a hand-tied arrangement up to 15 stems.</p>
               <button type="button" class="action-btn" id="btn-empty-sample">Load Sample Study</button>
             </div>
 
-            <!-- Layer 1: Wrapping Paper Back Collar (z-index: 2) -->
+            <!-- Layer 1: Crinkled Back Collar & Shaded Inner Pocket (z-index: 2) -->
             <div class="bouquet-layer bouquet-wrap-back" id="wrap-back-layer" aria-hidden="true"></div>
 
-            <!-- Layer 2: Organic Radial Stems (z-index: 10..55) -->
+            <!-- Layer 2: Organic Radial Stems with Depth Shadows (z-index: 10..55) -->
             <div class="bouquet-layer bouquet-stems" id="stems-layer"></div>
 
-            <!-- Layer 3: Wrapping Paper Front Fold (z-index: 60, pointer-events: none) -->
+            <!-- Layer 3: Asymmetric Overlapping Front Fold (z-index: 60, pointer-events: none) -->
             <div class="bouquet-layer bouquet-wrap-front" id="wrap-front-layer" aria-hidden="true"></div>
 
-            <!-- Layer 4: Cinched Ribbon & Bow (z-index: 62, pointer-events: none) -->
+            <!-- Layer 4: Organic Hand-Tied Ribbon & Bow (z-index: 62, pointer-events: none) -->
             <div class="bouquet-layer bouquet-ribbon" id="ribbon-layer" aria-hidden="true"></div>
 
-            <!-- Tucked Typographic Gift Card -->
+            <!-- Tactile Tilted Gift Note Card -->
             <aside class="canvas-gift-card" id="canvas-gift-card" aria-label="Gift card preview" hidden>
               <span class="card-pin" aria-hidden="true"></span>
               <p class="gift-to" id="preview-to"></p>
@@ -250,13 +240,13 @@
         <!-- Bottom Stem Inspector & Live Status Bar -->
         <footer class="inspector-bar" id="inspector-bar">
           <div class="inspector-idle" id="inspector-idle">
-            <span class="inspector-prompt">Click any stem on the canvas to tilt, reorder layers, or remove &middot; Drag horizontally to fan</span>
+            <span class="inspector-prompt">Click any bloom or stem to tilt, bring forward, or remove &middot; Drag horizontally to fan</span>
             <span class="status-pill" id="status-message" role="status" aria-live="polite"></span>
           </div>
 
           <div class="inspector-active" id="inspector-active" hidden>
             <div class="inspector-identity">
-              <strong class="inspector-name" id="insp-name">Crimson Rose</strong>
+              <strong class="inspector-name" id="insp-name">Rose</strong>
               <em class="inspector-latin" id="insp-latin">Rosa gallica</em>
               <span class="inspector-coords" id="insp-coords">&theta; 0&deg; &middot; Z 32</span>
             </div>
@@ -306,7 +296,7 @@
               </div>
 
               <button type="button" class="insp-btn insp-btn--danger" id="btn-remove-stem" title="Remove stem from bouquet">
-                <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M5 5l10 10M15 5L5 15" />
                 </svg>
                 <span>Remove</span>
@@ -324,7 +314,7 @@
   <section class="print-recipe-sheet" id="print-sheet" aria-hidden="true">
     <div class="print-masthead">
       <h2>Atelier Flora</h2>
-      <p>Botanical Bouquet Recipe Card</p>
+      <p>Botanical Keepsake Recipe Card</p>
     </div>
     <div id="print-bouquet-clone" class="print-bouquet-clone"></div>
     <div id="print-details" class="print-details"></div>

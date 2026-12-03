@@ -1,18 +1,23 @@
 /**
  * app.js
- * State management, interactive DOM binding, URL/localStorage persistence,
- * and PNG/print botanical recipe card export for Atelier Flora.
+ * State management, interactive DOM binding, custom color creator,
+ * URL/localStorage persistence, and PNG/print keepsake export for Atelier Flora.
  */
 
 import {
   FLOWER_CATALOG,
   FLOWER_ORDER,
+  ROSE_PALETTES,
   TULIP_PALETTES,
+  normalizeHex,
+  resolveFlowerPalette,
   getFlowerSVG
 } from './flowers-svg.js';
 import {
   MAX_STEMS,
+  WRAP_ORDER,
   WRAP_STYLES,
+  RIBBON_ORDER,
   RIBBON_STYLES,
   arrangeBouquet,
   renderWrapBackSVG,
@@ -21,47 +26,202 @@ import {
 } from './arranger.js';
 
 const STORAGE_KEY = 'atelier_flora_state_v1';
+const CUSTOM_COLORS_KEY = 'atelier_flora_custom_colors_v1';
 
-const SHORT_TO_SPEC = {
-  r: { type: 'redRose', variant: null },
-  wr: { type: 'whiteRose', variant: null },
-  t: { type: 'tulip', variant: 'coral' },
-  tc: { type: 'tulip', variant: 'coral' },
-  tb: { type: 'tulip', variant: 'butter' },
-  tp: { type: 'tulip', variant: 'plum' },
-  bb: { type: 'babysBreath', variant: null },
-  eu: { type: 'eucalyptus', variant: null }
+const ROSE_KEY_TO_CODE = {
+  crimson: 'rc',
+  white: 'rw',
+  blush: 'rb',
+  dusty: 'rd',
+  champagne: 'rp',
+  buttercream: 'ry'
 };
 
-function getSpecCode(stem) {
-  if (stem.type === 'tulip') {
-    if (stem.variant === 'butter') return 'tb';
-    if (stem.variant === 'plum') return 'tp';
-    return 'tc';
+const ROSE_CODE_TO_KEY = Object.fromEntries(
+  Object.entries(ROSE_KEY_TO_CODE).map(([k, v]) => [v, k])
+);
+
+const TULIP_KEY_TO_CODE = {
+  coral: 'tc',
+  butter: 'tb',
+  plum: 'tp',
+  pink: 'tk',
+  ivory: 'ti',
+  lavender: 'tl'
+};
+
+const TULIP_CODE_TO_KEY = Object.fromEntries(
+  Object.entries(TULIP_KEY_TO_CODE).map(([k, v]) => [v, k])
+);
+
+const LEGACY_SHORT_TO_SPEC = {
+  r: { type: 'rose', variant: 'crimson', shape: 'classic' },
+  wr: { type: 'rose', variant: 'white', shape: 'garden' },
+  t: { type: 'tulip', variant: 'coral', shape: null },
+  bb: { type: 'babysBreath', variant: null, shape: null },
+  eu: { type: 'eucalyptus', variant: null, shape: null }
+};
+
+function escapeHTML(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function loadCustomColors() {
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_COLORS_KEY);
+    if (!raw) return { rose: [], tulip: [] };
+    const parsed = JSON.parse(raw);
+    const cleanList = (arr) =>
+      Array.isArray(arr)
+        ? arr
+            .map((item) => {
+              const hex = normalizeHex(item?.hex);
+              if (!hex) return null;
+              return {
+                hex,
+                label: String(item?.label || '').trim().slice(0, 22)
+              };
+            })
+            .filter(Boolean)
+        : [];
+    return {
+      rose: cleanList(parsed?.rose),
+      tulip: cleanList(parsed?.tulip)
+    };
+  } catch {
+    return { rose: [], tulip: [] };
   }
-  return FLOWER_CATALOG[stem.type]?.shortCode || 'r';
+}
+
+function saveCustomColors(customColors) {
+  try {
+    window.localStorage.setItem(CUSTOM_COLORS_KEY, JSON.stringify(customColors));
+  } catch {
+    // Ignore storage quota restrictions
+  }
+}
+
+function findCustomColorLabel(customColors, type, hex) {
+  const norm = normalizeHex(hex);
+  if (!norm) return '';
+  const list = type === 'rose' ? customColors.rose : customColors.tulip;
+  const hit = list.find((c) => c.hex === norm);
+  return hit?.label || '';
+}
+
+function getSpecCode(stem) {
+  if (stem.type === 'rose') {
+    const shapeSuffix = stem.shape === 'garden' ? 'g' : '';
+    const hex = normalizeHex(stem.variant);
+    if (hex) {
+      return `rx${shapeSuffix}${hex.slice(1)}`;
+    }
+    const baseCode = ROSE_KEY_TO_CODE[stem.variant] || 'rc';
+    return `${baseCode}${shapeSuffix}`;
+  }
+
+  if (stem.type === 'tulip') {
+    const hex = normalizeHex(stem.variant);
+    if (hex) {
+      return `tx${hex.slice(1)}`;
+    }
+    return TULIP_KEY_TO_CODE[stem.variant] || 'tc';
+  }
+
+  return FLOWER_CATALOG[stem.type]?.shortCode || 'rc';
+}
+
+function decodeStemToken(rawCode, customNameMap = {}) {
+  const code = String(rawCode || '').trim();
+  if (!code) return null;
+
+  if (LEGACY_SHORT_TO_SPEC[code.toLowerCase()]) {
+    return { ...LEGACY_SHORT_TO_SPEC[code.toLowerCase()], customLabel: '' };
+  }
+
+  // Custom Rose hex: rxD46A7E (classic) or rxgD46A7E (garden)
+  const roseHexMatch = code.match(/^rx(g?)([0-9a-fA-F]{6})$/i);
+  if (roseHexMatch) {
+    const hex = `#${roseHexMatch[2].toUpperCase()}`;
+    return {
+      type: 'rose',
+      variant: hex,
+      shape: roseHexMatch[1].toLowerCase() === 'g' ? 'garden' : 'classic',
+      customLabel: customNameMap[hex] || ''
+    };
+  }
+
+  // Custom Tulip hex: tx9A7BC2
+  const tulipHexMatch = code.match(/^tx([0-9a-fA-F]{6})$/i);
+  if (tulipHexMatch) {
+    const hex = `#${tulipHexMatch[1].toUpperCase()}`;
+    return {
+      type: 'tulip',
+      variant: hex,
+      shape: null,
+      customLabel: customNameMap[hex] || ''
+    };
+  }
+
+  // Built-in Rose: rc, rcg, rw, rwg, rb, rbg, etc.
+  const rosePresetMatch = code.match(/^(r[cwbdpy])(g?)$/i);
+  if (rosePresetMatch) {
+    const key = ROSE_CODE_TO_KEY[rosePresetMatch[1].toLowerCase()];
+    if (key) {
+      return {
+        type: 'rose',
+        variant: key,
+        shape: rosePresetMatch[2].toLowerCase() === 'g' ? 'garden' : 'classic',
+        customLabel: ''
+      };
+    }
+  }
+
+  // Built-in Tulip: tc, tb, tp, tk, ti, tl
+  const tulipKey = TULIP_CODE_TO_KEY[code.toLowerCase()];
+  if (tulipKey) {
+    return {
+      type: 'tulip',
+      variant: tulipKey,
+      shape: null,
+      customLabel: ''
+    };
+  }
+
+  return null;
 }
 
 function createSampleStems() {
   return [
-    { uid: 's1', type: 'eucalyptus', variant: null, seed: 1, angleOffset: -5, zOffset: 0 },
-    { uid: 's2', type: 'eucalyptus', variant: null, seed: 2, angleOffset: 5, zOffset: 0 },
-    { uid: 's3', type: 'tulip', variant: 'coral', seed: 3, angleOffset: 3, zOffset: 0 },
-    { uid: 's4', type: 'whiteRose', variant: null, seed: 4, angleOffset: -2, zOffset: 0 },
-    { uid: 's5', type: 'redRose', variant: null, seed: 5, angleOffset: 2, zOffset: 0 },
-    { uid: 's6', type: 'babysBreath', variant: null, seed: 6, angleOffset: -4, zOffset: 0 }
+    { uid: 's1', type: 'eucalyptus', variant: null, shape: null, customLabel: '', seed: 1, angleOffset: -5, zOffset: 0 },
+    { uid: 's2', type: 'eucalyptus', variant: null, shape: null, customLabel: '', seed: 2, angleOffset: 5, zOffset: 0 },
+    { uid: 's3', type: 'tulip', variant: 'coral', shape: null, customLabel: '', seed: 3, angleOffset: 3, zOffset: 0 },
+    { uid: 's4', type: 'rose', variant: 'white', shape: 'garden', customLabel: '', seed: 4, angleOffset: -2, zOffset: 0 },
+    { uid: 's5', type: 'rose', variant: 'blush', shape: 'classic', customLabel: '', seed: 5, angleOffset: 2, zOffset: 0 },
+    { uid: 's6', type: 'babysBreath', variant: null, shape: null, customLabel: '', seed: 6, angleOffset: -4, zOffset: 0 }
   ];
 }
 
-function createInitialState() {
+function createInitialState(customColors) {
   return {
     stems: createSampleStems(),
     wrap: 'kraft',
-    ribbon: 'burgundy',
+    ribbon: 'ballet',
+    roseVariant: 'blush',
+    roseShape: 'classic',
     tulipVariant: 'coral',
+    customColors,
+    customPickerFor: null,
+    customDraftHex: '#D88B9A',
+    customDraftLabel: '',
     note: {
       to: 'Clara',
-      body: 'Gathered at first light — crimson rose, alabaster bloom, and silver eucalyptus.',
+      body: 'Gathered at first light — blush & alabaster roses, coral tulip, and silver eucalyptus.',
       from: 'Atelier Flora'
     },
     selectedUid: null,
@@ -70,17 +230,75 @@ function createInitialState() {
   };
 }
 
-/**
- * Parse compact query string (?b=...&w=...&rb=...&to=...&note=...&from=...)
- * Supports both lossless tokens (eu.tc.wr~-2~1) and shorthand counts (r3-wr2-t4).
- */
-function loadStateFromURL() {
+function normalizeStemRecord(raw, idx, customColors, customNameMap = {}) {
+  if (!raw) return null;
+
+  let type = raw.type;
+  let variant = raw.variant || null;
+  let shape = raw.shape || null;
+
+  if (type === 'redRose') {
+    type = 'rose';
+    variant = 'crimson';
+    shape = 'classic';
+  } else if (type === 'whiteRose') {
+    type = 'rose';
+    variant = 'white';
+    shape = 'garden';
+  }
+
+  if (!FLOWER_CATALOG[type]) return null;
+
+  if (type === 'rose') {
+    const hex = normalizeHex(variant);
+    variant = hex || (ROSE_PALETTES[variant] ? variant : 'crimson');
+    shape = shape === 'garden' ? 'garden' : 'classic';
+  } else if (type === 'tulip') {
+    const hex = normalizeHex(variant);
+    variant = hex || (TULIP_PALETTES[variant] ? variant : 'coral');
+    shape = null;
+  } else {
+    variant = null;
+    shape = null;
+  }
+
+  const hex = normalizeHex(variant);
+  const customLabel = hex
+    ? String(raw.customLabel || customNameMap[hex] || findCustomColorLabel(customColors, type, hex) || '').slice(0, 22)
+    : '';
+
+  return {
+    uid: String(raw.uid || `s${idx + 1}`),
+    type,
+    variant,
+    shape,
+    customLabel,
+    seed: Number(raw.seed) || idx + 1,
+    angleOffset: Number(raw.angleOffset) || 0,
+    zOffset: Number(raw.zOffset) || 0
+  };
+}
+
+function loadStateFromURL(customColors) {
   const params = new URLSearchParams(window.location.search);
   if (!params.has('b') && !params.has('w') && !params.has('rb') && !params.has('note')) {
     return null;
   }
 
-  const base = createInitialState();
+  // Parse optional custom color names (?cn=D46A7E:Mauve|9A7BC2:Lilac)
+  const customNameMap = {};
+  const rawCn = params.get('cn');
+  if (rawCn) {
+    rawCn.split('|').forEach((pair) => {
+      const idx = pair.indexOf(':');
+      if (idx === -1) return;
+      const hex = normalizeHex(pair.slice(0, idx));
+      const lbl = pair.slice(idx + 1).trim().slice(0, 22);
+      if (hex && lbl) customNameMap[hex] = lbl;
+    });
+  }
+
+  const base = createInitialState(customColors);
   base.stems = [];
   base.note = { to: '', body: '', from: '' };
   let counter = 1;
@@ -93,7 +311,7 @@ function loadStateFromURL() {
       for (const grp of groups) {
         const match = grp.match(/^([a-z]+)(\d*)$/i);
         if (!match) continue;
-        const spec = SHORT_TO_SPEC[match[1].toLowerCase()];
+        const spec = decodeStemToken(match[1], customNameMap);
         if (!spec) continue;
         const qty = Math.min(MAX_STEMS, Math.max(1, Number(match[2] || 1)));
         for (let i = 0; i < qty && base.stems.length < MAX_STEMS; i++) {
@@ -101,6 +319,8 @@ function loadStateFromURL() {
             uid: `s${counter}`,
             type: spec.type,
             variant: spec.variant,
+            shape: spec.shape,
+            customLabel: spec.customLabel || '',
             seed: counter,
             angleOffset: 0,
             zOffset: 0
@@ -109,17 +329,18 @@ function loadStateFromURL() {
         }
       }
     } else {
-      // Ordered stem token list separated by '.'
       const tokens = rawB.split('.').filter(Boolean);
       for (const tok of tokens) {
         if (base.stems.length >= MAX_STEMS) break;
         const [code, angStr, zStr] = tok.split('~');
-        const spec = SHORT_TO_SPEC[code];
+        const spec = decodeStemToken(code, customNameMap);
         if (!spec) continue;
         base.stems.push({
           uid: `s${counter}`,
           type: spec.type,
           variant: spec.variant,
+          shape: spec.shape,
+          customLabel: spec.customLabel || '',
           seed: counter,
           angleOffset: Number(angStr) || 0,
           zOffset: Number(zStr) || 0
@@ -147,7 +368,7 @@ function loadStateFromURL() {
   return base;
 }
 
-function loadStateFromStorage() {
+function loadStateFromStorage(customColors) {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
@@ -155,22 +376,24 @@ function loadStateFromStorage() {
     if (!parsed || !Array.isArray(parsed.stems)) return null;
 
     const validStems = parsed.stems
-      .filter((s) => s && FLOWER_CATALOG[s.type])
-      .slice(0, MAX_STEMS)
-      .map((s, idx) => ({
-        uid: String(s.uid || `s${idx + 1}`),
-        type: s.type,
-        variant: s.type === 'tulip' && TULIP_PALETTES[s.variant] ? s.variant : s.type === 'tulip' ? 'coral' : null,
-        seed: Number(s.seed) || idx + 1,
-        angleOffset: Number(s.angleOffset) || 0,
-        zOffset: Number(s.zOffset) || 0
-      }));
+      .map((s, idx) => normalizeStemRecord(s, idx, customColors))
+      .filter(Boolean)
+      .slice(0, MAX_STEMS);
+
+    const roseHex = normalizeHex(parsed.roseVariant);
+    const tulipHex = normalizeHex(parsed.tulipVariant);
 
     return {
       stems: validStems,
       wrap: WRAP_STYLES[parsed.wrap] ? parsed.wrap : 'kraft',
-      ribbon: RIBBON_STYLES[parsed.ribbon] ? parsed.ribbon : 'burgundy',
-      tulipVariant: TULIP_PALETTES[parsed.tulipVariant] ? parsed.tulipVariant : 'coral',
+      ribbon: RIBBON_STYLES[parsed.ribbon] ? parsed.ribbon : 'ballet',
+      roseVariant: roseHex || (ROSE_PALETTES[parsed.roseVariant] ? parsed.roseVariant : 'blush'),
+      roseShape: parsed.roseShape === 'garden' ? 'garden' : 'classic',
+      tulipVariant: tulipHex || (TULIP_PALETTES[parsed.tulipVariant] ? parsed.tulipVariant : 'coral'),
+      customColors,
+      customPickerFor: null,
+      customDraftHex: '#D88B9A',
+      customDraftLabel: '',
       note: {
         to: String(parsed.note?.to || '').slice(0, 32),
         body: String(parsed.note?.body || '').slice(0, 140),
@@ -185,15 +408,20 @@ function loadStateFromStorage() {
   }
 }
 
-function buildShareURL(state) {
+function buildShareURL(currentState) {
   const url = new URL(window.location.href);
   const params = new URLSearchParams();
+  const customLabelPairs = new Map();
 
-  if (state.stems.length === 0) {
+  if (currentState.stems.length === 0) {
     params.set('b', 'none');
   } else {
-    const encodedStems = state.stems.map((stem) => {
+    const encodedStems = currentState.stems.map((stem) => {
       const code = getSpecCode(stem);
+      const hex = normalizeHex(stem.variant);
+      if (hex && stem.customLabel) {
+        customLabelPairs.set(hex.slice(1), stem.customLabel);
+      }
       const ang = Math.round(stem.angleOffset || 0);
       const z = Math.round(stem.zOffset || 0);
       if (ang !== 0 || z !== 0) {
@@ -204,18 +432,29 @@ function buildShareURL(state) {
     params.set('b', encodedStems.join('.'));
   }
 
-  if (state.wrap !== 'kraft') params.set('w', state.wrap);
-  if (state.ribbon !== 'burgundy') params.set('rb', state.ribbon);
-  if (state.note.to.trim()) params.set('to', state.note.to.trim());
-  if (state.note.body.trim()) params.set('note', state.note.body.trim());
-  if (state.note.from.trim()) params.set('from', state.note.from.trim());
+  if (customLabelPairs.size > 0) {
+    const cnStr = Array.from(customLabelPairs.entries())
+      .map(([hexBody, lbl]) => `${hexBody}:${lbl}`)
+      .join('|');
+    params.set('cn', cnStr);
+  }
+
+  if (currentState.wrap !== 'kraft') params.set('w', currentState.wrap);
+  if (currentState.ribbon !== 'ballet') params.set('rb', currentState.ribbon);
+  if (currentState.note.to.trim()) params.set('to', currentState.note.to.trim());
+  if (currentState.note.body.trim()) params.set('note', currentState.note.body.trim());
+  if (currentState.note.from.trim()) params.set('from', currentState.note.from.trim());
 
   url.search = params.toString();
   return url.toString();
 }
 
-// Application State
-let state = loadStateFromURL() || loadStateFromStorage() || createInitialState();
+// Application State Initialization
+const initialCustomColors = loadCustomColors();
+let state =
+  loadStateFromURL(initialCustomColors) ||
+  loadStateFromStorage(initialCustomColors) ||
+  createInitialState(initialCustomColors);
 let statusTimer = null;
 
 // DOM References
@@ -275,6 +514,8 @@ function persistState() {
         stems: state.stems,
         wrap: state.wrap,
         ribbon: state.ribbon,
+        roseVariant: state.roseVariant,
+        roseShape: state.roseShape,
         tulipVariant: state.tulipVariant,
         note: state.note,
         nextUidCounter: state.nextUidCounter,
@@ -282,7 +523,7 @@ function persistState() {
       })
     );
   } catch {
-    // Ignore storage quota errors cleanly
+    // Ignore storage quota restrictions
   }
 
   try {
@@ -315,9 +556,33 @@ function getStemCounts() {
   return counts;
 }
 
+function getStemDisplayDetails(stem) {
+  const spec = FLOWER_CATALOG[stem.type];
+  if (stem.type === 'rose') {
+    const pal = resolveFlowerPalette('rose', stem.variant, stem.customLabel);
+    const shapeTitle = stem.shape === 'garden' ? 'Garden Rose' : 'Rose';
+    const latin = stem.shape === 'garden' ? 'Rosa alba' : 'Rosa gallica';
+    return {
+      name: `${pal.label} ${shapeTitle}`,
+      latin
+    };
+  }
+  if (stem.type === 'tulip') {
+    const pal = resolveFlowerPalette('tulip', stem.variant, stem.customLabel);
+    return {
+      name: `${spec.name} (${pal.label})`,
+      latin: spec.latin
+    };
+  }
+  return {
+    name: spec.name,
+    latin: spec.latin
+  };
+}
+
 function addStem(type) {
   if (state.stems.length >= MAX_STEMS) {
-    showStatus('Maximum 15 stems reached on bench', true);
+    showStatus('Maximum 15 stems reached on mat', true);
     return;
   }
   const spec = FLOWER_CATALOG[type];
@@ -325,12 +590,26 @@ function addStem(type) {
 
   const uid = `s${state.nextUidCounter++}`;
   const seed = state.nextSeed++;
-  const variant = type === 'tulip' ? state.tulipVariant : null;
+
+  let variant = null;
+  let shape = null;
+  let customLabel = '';
+
+  if (type === 'rose') {
+    variant = state.roseVariant;
+    shape = state.roseShape;
+    customLabel = findCustomColorLabel(state.customColors, 'rose', variant);
+  } else if (type === 'tulip') {
+    variant = state.tulipVariant;
+    customLabel = findCustomColorLabel(state.customColors, 'tulip', variant);
+  }
 
   state.stems.push({
     uid,
     type,
     variant,
+    shape,
+    customLabel,
     seed,
     angleOffset: 0,
     zOffset: 0
@@ -375,7 +654,7 @@ function clearBouquet() {
   state.selectedUid = null;
   persistState();
   renderAll();
-  showStatus('Bench cleared');
+  showStatus('Bouquet mat cleared');
 }
 
 function loadSampleStudy() {
@@ -385,7 +664,7 @@ function loadSampleStudy() {
   state.nextSeed = 7;
   persistState();
   renderAll();
-  showStatus('Loaded 6-stem sample study');
+  showStatus('Loaded 6-stem keepsake study');
 }
 
 function rebalanceBouquet() {
@@ -399,40 +678,160 @@ function rebalanceBouquet() {
   showStatus('Fan angles and depth layers re-balanced');
 }
 
+function renderPaletteRow(kind, activeVariant) {
+  const builtIn = kind === 'rose' ? ROSE_PALETTES : TULIP_PALETTES;
+  const customList = state.customColors[kind] || [];
+
+  const builtInHTML = Object.entries(builtIn)
+    .map(([key, pal]) => {
+      const active = activeVariant === key;
+      return `
+        <button
+          type="button"
+          class="petal-swatch-btn ${active ? 'is-active' : ''}"
+          data-palette-kind="${kind}"
+          data-palette-value="${key}"
+          role="radio"
+          aria-checked="${active}"
+          title="${escapeHTML(pal.label)}"
+        >
+          <span class="swatch-dot" style="background-color: ${pal.swatch};"></span>
+          <span>${escapeHTML(pal.label)}</span>
+        </button>
+      `;
+    })
+    .join('');
+
+  const customHTML = customList
+    .map((item, idx) => {
+      const active = normalizeHex(activeVariant) === item.hex;
+      const displayLabel = item.label || item.hex;
+      return `
+        <span class="petal-swatch-wrap">
+          <button
+            type="button"
+            class="petal-swatch-btn petal-swatch-btn--custom ${active ? 'is-active' : ''}"
+            data-palette-kind="${kind}"
+            data-palette-value="${item.hex}"
+            role="radio"
+            aria-checked="${active}"
+            title="${escapeHTML(displayLabel)} (${item.hex})"
+          >
+            <span class="swatch-dot" style="background-color: ${item.hex};"></span>
+            <span>${escapeHTML(displayLabel)}</span>
+          </button>
+          <button
+            type="button"
+            class="swatch-delete-btn"
+            data-delete-custom="${kind}:${idx}"
+            aria-label="Remove custom color ${escapeHTML(displayLabel)}"
+            title="Delete custom color"
+          >&times;</button>
+        </span>
+      `;
+    })
+    .join('');
+
+  const triggerHTML = `
+    <button
+      type="button"
+      class="custom-trigger-btn"
+      data-open-custom="${kind}"
+      aria-expanded="${state.customPickerFor === kind}"
+    >+ Custom</button>
+  `;
+
+  return `
+    <div class="palette-swatches" role="radiogroup" aria-label="${kind === 'rose' ? 'Rose color' : 'Dutch Tulip color'}">
+      ${builtInHTML}
+      ${customHTML}
+      ${triggerHTML}
+    </div>
+  `;
+}
+
+function renderCustomPopover(kind) {
+  if (state.customPickerFor !== kind) return '';
+  const defaultHex = normalizeHex(state.customDraftHex) || (kind === 'rose' ? '#D88B9A' : '#B89FD1');
+  return `
+    <div class="custom-color-popover" data-popover-kind="${kind}">
+      <input
+        type="color"
+        class="custom-color-input"
+        id="custom-color-picker"
+        value="${defaultHex}"
+        aria-label="Pick custom petal color"
+      />
+      <input
+        type="text"
+        class="custom-name-input"
+        id="custom-color-name"
+        maxlength="22"
+        value="${escapeHTML(state.customDraftLabel)}"
+        placeholder="Color name (optional)"
+        aria-label="Custom color name"
+      />
+      <div class="custom-pop-actions">
+        <button type="button" class="custom-save-btn" data-save-custom="${kind}">Save</button>
+        <button type="button" class="custom-cancel-btn" data-cancel-custom="1">Cancel</button>
+      </div>
+    </div>
+  `;
+}
+
 function renderSpecimenDrawer() {
   const counts = getStemCounts();
   const atLimit = state.stems.length >= MAX_STEMS;
 
   dom.specimenList.innerHTML = FLOWER_ORDER.map((id) => {
     const spec = FLOWER_CATALOG[id];
-    const variant = id === 'tulip' ? state.tulipVariant : undefined;
-    const svgHTML = getFlowerSVG(id, { variant, idSuffix: `card-${id}` });
     const count = counts[id] || 0;
 
+    let svgOptions = { idSuffix: `card-${id}` };
+    let shapeControlHTML = '';
     let swatchesHTML = '';
-    if (id === 'tulip') {
-      swatchesHTML = `
-        <div class="tulip-swatches" role="radiogroup" aria-label="Dutch Tulip color">
-          ${Object.entries(TULIP_PALETTES)
-            .map(([key, pal]) => {
-              const active = state.tulipVariant === key;
-              return `
-                <button
-                  type="button"
-                  class="tulip-swatch-btn ${active ? 'is-active' : ''}"
-                  data-tulip-variant="${key}"
-                  role="radio"
-                  aria-checked="${active}"
-                >
-                  <span class="swatch-dot" style="background-color: ${pal.swatch};"></span>
-                  <span>${pal.label}</span>
-                </button>
-              `;
-            })
-            .join('')}
+    let popoverHTML = '';
+
+    if (id === 'rose') {
+      const customLbl = findCustomColorLabel(state.customColors, 'rose', state.roseVariant);
+      svgOptions = {
+        variant: state.roseVariant,
+        shape: state.roseShape,
+        customLabel: customLbl,
+        idSuffix: 'card-rose'
+      };
+      shapeControlHTML = `
+        <div class="shape-toggle-group" role="radiogroup" aria-label="Rose bloom form">
+          <button
+            type="button"
+            class="shape-toggle-btn ${state.roseShape === 'classic' ? 'is-active' : ''}"
+            data-rose-shape="classic"
+            role="radio"
+            aria-checked="${state.roseShape === 'classic'}"
+          >Classic</button>
+          <button
+            type="button"
+            class="shape-toggle-btn ${state.roseShape === 'garden' ? 'is-active' : ''}"
+            data-rose-shape="garden"
+            role="radio"
+            aria-checked="${state.roseShape === 'garden'}"
+          >Garden Cup</button>
         </div>
       `;
+      swatchesHTML = renderPaletteRow('rose', state.roseVariant);
+      popoverHTML = renderCustomPopover('rose');
+    } else if (id === 'tulip') {
+      const customLbl = findCustomColorLabel(state.customColors, 'tulip', state.tulipVariant);
+      svgOptions = {
+        variant: state.tulipVariant,
+        customLabel: customLbl,
+        idSuffix: 'card-tulip'
+      };
+      swatchesHTML = renderPaletteRow('tulip', state.tulipVariant);
+      popoverHTML = renderCustomPopover('tulip');
     }
+
+    const svgHTML = getFlowerSVG(id, svgOptions);
 
     return `
       <div class="specimen-card ${atLimit ? 'is-at-limit' : ''}" data-flower-card="${id}">
@@ -444,6 +843,7 @@ function renderSpecimenDrawer() {
           </div>
           <div class="specimen-meta-row">
             <span class="role-tag">${spec.roleLabel}</span>
+            ${shapeControlHTML}
           </div>
           ${swatchesHTML}
         </div>
@@ -459,6 +859,7 @@ function renderSpecimenDrawer() {
             ${atLimit ? 'Full' : '+ Add'}
           </button>
         </div>
+        ${popoverHTML}
       </div>
     `;
   }).join('');
@@ -467,42 +868,64 @@ function renderSpecimenDrawer() {
 function renderWrapAndRibbonControls() {
   dom.wrapActiveLabel.textContent = WRAP_STYLES[state.wrap]?.label || '';
 
-  dom.wrapOptions.innerHTML = Object.values(WRAP_STYLES)
-    .map((wrap) => {
-      const active = state.wrap === wrap.id;
-      return `
-        <button
-          type="button"
-          class="option-chip ${active ? 'is-active' : ''}"
-          data-wrap-id="${wrap.id}"
-          role="radio"
-          aria-checked="${active}"
-          title="${wrap.description}"
-        >
-          <span class="chip-swatch" style="background-color: ${wrap.swatch};"></span>
-          <span class="option-chip-label">${wrap.shortLabel}</span>
-        </button>
-      `;
-    })
-    .join('');
+  dom.wrapOptions.innerHTML = WRAP_ORDER.map((id) => {
+    const wrap = WRAP_STYLES[id];
+    const active = state.wrap === wrap.id;
+    return `
+      <button
+        type="button"
+        class="option-chip ${active ? 'is-active' : ''}"
+        data-wrap-id="${wrap.id}"
+        role="radio"
+        aria-checked="${active}"
+        title="${escapeHTML(wrap.description)}"
+      >
+        <span class="chip-swatch" style="${wrap.swatchCSS}"></span>
+        <span class="option-chip-label">${escapeHTML(wrap.shortLabel)}</span>
+      </button>
+    `;
+  }).join('');
 
-  dom.ribbonOptions.innerHTML = Object.values(RIBBON_STYLES)
-    .map((rib) => {
-      const active = state.ribbon === rib.id;
-      return `
-        <button
-          type="button"
-          class="option-chip ${active ? 'is-active' : ''}"
-          data-ribbon-id="${rib.id}"
-          role="radio"
-          aria-checked="${active}"
-        >
-          <span class="chip-swatch" style="background-color: ${rib.swatch};"></span>
-          <span class="option-chip-label">${rib.label}</span>
-        </button>
-      `;
-    })
-    .join('');
+  dom.ribbonOptions.innerHTML = RIBBON_ORDER.map((id) => {
+    const rib = RIBBON_STYLES[id];
+    const active = state.ribbon === rib.id;
+    return `
+      <button
+        type="button"
+        class="option-chip ${active ? 'is-active' : ''}"
+        data-ribbon-id="${rib.id}"
+        role="radio"
+        aria-checked="${active}"
+        title="${escapeHTML(rib.label)}"
+      >
+        <span class="chip-swatch" style="${rib.swatchCSS}"></span>
+        <span class="option-chip-label">${escapeHTML(rib.shortLabel)}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function getGroupedRecipeEntries() {
+  const grouped = new Map();
+  for (const stem of state.stems) {
+    const key =
+      stem.type === 'rose'
+        ? `rose:${stem.shape || 'classic'}:${stem.variant || 'crimson'}`
+        : stem.type === 'tulip'
+          ? `tulip:${stem.variant || 'coral'}`
+          : stem.type;
+
+    if (!grouped.has(key)) {
+      const info = getStemDisplayDetails(stem);
+      grouped.set(key, {
+        name: info.name,
+        latin: info.latin,
+        count: 0
+      });
+    }
+    grouped.get(key).count++;
+  }
+  return Array.from(grouped.values());
 }
 
 function renderNoteAndRecipe() {
@@ -514,32 +937,17 @@ function renderNoteAndRecipe() {
   const total = state.stems.length;
   dom.recipeMeta.textContent = `${total} ${total === 1 ? 'stem' : 'stems'} · ${WRAP_STYLES[state.wrap].shortLabel}`;
 
-  // Group tulips by cultivar color for exact botanical recipe card
-  const grouped = new Map();
-  for (const stem of state.stems) {
-    const key = stem.type === 'tulip' ? `tulip:${stem.variant || 'coral'}` : stem.type;
-    if (!grouped.has(key)) {
-      const spec = FLOWER_CATALOG[stem.type];
-      const pal = stem.type === 'tulip' ? TULIP_PALETTES[stem.variant || 'coral'] : null;
-      grouped.set(key, {
-        name: pal ? `${spec.name} (${pal.label})` : spec.name,
-        latin: spec.latin,
-        count: 0
-      });
-    }
-    grouped.get(key).count++;
-  }
-
-  if (grouped.size === 0) {
+  const entries = getGroupedRecipeEntries();
+  if (entries.length === 0) {
     dom.recipeList.innerHTML = `<li class="recipe-item"><span class="recipe-item-name" style="color: var(--ink-muted);">No stems placed yet</span></li>`;
   } else {
-    dom.recipeList.innerHTML = Array.from(grouped.values())
+    dom.recipeList.innerHTML = entries
       .map(
         (entry) => `
           <li class="recipe-item">
             <span>
-              <span class="recipe-item-name">${entry.name}</span>
-              <em class="recipe-item-latin">${entry.latin}</em>
+              <span class="recipe-item-name">${escapeHTML(entry.name)}</span>
+              <em class="recipe-item-latin">${escapeHTML(entry.latin)}</em>
             </span>
             <span class="recipe-item-count">&times;${entry.count}</span>
           </li>
@@ -548,7 +956,6 @@ function renderNoteAndRecipe() {
       .join('');
   }
 
-  // Update canvas tucked gift card preview
   const toText = state.note.to.trim();
   const msgText = state.note.body.trim();
   const fromText = state.note.from.trim();
@@ -576,6 +983,14 @@ function renderStageWraps() {
   dom.ribbonLayer.innerHTML = renderRibbonSVG(state.ribbon, state.wrap);
 }
 
+function computeShadowStyleVars(zIndex) {
+  const depthRatio = Math.max(0, Math.min(1, zIndex / 55));
+  const y = (1.5 + depthRatio * 5.2).toFixed(1);
+  const blur = (2.5 + depthRatio * 7.2).toFixed(1);
+  const alpha = (0.07 + depthRatio * 0.13).toFixed(3);
+  return `--shadow-y: ${y}px; --shadow-blur: ${blur}px; --shadow-alpha: ${alpha};`;
+}
+
 function renderStems() {
   const arranged = arrangeBouquet(state.stems, FLOWER_CATALOG);
   const isEmpty = arranged.length === 0;
@@ -587,20 +1002,24 @@ function renderStems() {
     .map((stem) => {
       const selected = stem.uid === state.selectedUid;
       const svg = getFlowerSVG(stem.type, {
-        variant: stem.variant || 'coral',
+        variant: stem.variant || undefined,
+        shape: stem.shape || undefined,
+        customLabel: stem.customLabel || '',
         idSuffix: stem.uid
       });
-      const label = `${stem.spec.name}${stem.variant ? ` (${TULIP_PALETTES[stem.variant]?.label || ''})` : ''}, angle ${stem.angle} degrees`;
+      const details = getStemDisplayDetails(stem);
+      const label = `${details.name}, angle ${stem.angle} degrees`;
 
       return `
         <div
           class="stem-slot ${selected ? 'is-selected' : ''}"
           data-stem-uid="${stem.uid}"
+          data-role="${stem.role}"
           tabindex="0"
           role="button"
           aria-pressed="${selected}"
-          aria-label="${label}"
-          style="z-index: ${stem.zIndex}; transform: rotate(${stem.angle}deg) translateY(${stem.yOffset}px) scale(${stem.scale});"
+          aria-label="${escapeHTML(label)}"
+          style="z-index: ${stem.zIndex}; ${computeShadowStyleVars(stem.zIndex)} transform: rotate(${stem.angle}deg) translateY(${stem.yOffset}px) scale(${stem.scale});"
         >
           ${svg}
           <span class="stem-selection-pin" aria-hidden="true"></span>
@@ -621,6 +1040,10 @@ function syncStemTransforms() {
     const item = byUid.get(uid);
     if (!item) return;
     el.style.zIndex = String(item.zIndex);
+    const depthRatio = Math.max(0, Math.min(1, item.zIndex / 55));
+    el.style.setProperty('--shadow-y', `${(1.5 + depthRatio * 5.2).toFixed(1)}px`);
+    el.style.setProperty('--shadow-blur', `${(2.5 + depthRatio * 7.2).toFixed(1)}px`);
+    el.style.setProperty('--shadow-alpha', (0.07 + depthRatio * 0.13).toFixed(3));
     el.style.transform = `rotate(${item.angle}deg) translateY(${item.yOffset}px) scale(${item.scale})`;
   });
 }
@@ -652,13 +1075,9 @@ function renderInspector() {
   dom.inspectorIdle.hidden = true;
   dom.inspectorActive.hidden = false;
 
-  const variantLabel =
-    current.type === 'tulip' && TULIP_PALETTES[current.variant]
-      ? ` (${TULIP_PALETTES[current.variant].label})`
-      : '';
-
-  dom.inspName.textContent = `${current.spec.name}${variantLabel}`;
-  dom.inspLatin.textContent = current.spec.latin;
+  const details = getStemDisplayDetails(current);
+  dom.inspName.textContent = details.name;
+  dom.inspLatin.textContent = details.latin;
   dom.inspCoords.textContent = `θ ${current.angle > 0 ? '+' : ''}${current.angle}° · Z ${current.zIndex}`;
   dom.inspAngleSlider.value = String(Math.round(current.angle));
 }
@@ -740,10 +1159,6 @@ function attachStemPointerHandlers() {
   });
 }
 
-/**
- * Extract the inner markup + root attributes of an inline <svg> string
- * so multiple layers can be composed cleanly into one standalone SVG document.
- */
 function extractSVGInnerContent(svgMarkup) {
   if (!svgMarkup) return '';
   const parser = new DOMParser();
@@ -757,32 +1172,31 @@ function extractSVGInnerContent(svgMarkup) {
   return inner;
 }
 
-function escapeHTML(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
 /**
  * Build a standalone composite 440x540 <svg> string combining:
- * back paper wrap + z-sorted stems at exact tie-point transforms + front wrap + ribbon.
+ * paper-tooth filter + back wrap collar & pocket + z-sorted stems + front fold + hand-tied ribbon.
  */
-function buildCompositeBouquetSVGString(width = 440, height = 540) {
-  const arranged = arrangeBouquet(state.stems, FLOWER_CATALOG)
+export function buildCompositeBouquetSVGString(width = 440, height = 540, targetState = state) {
+  const arranged = arrangeBouquet(targetState.stems, FLOWER_CATALOG)
     .slice()
     .sort((a, b) => a.zIndex - b.zIndex);
 
-  const backMarkup = state.stems.length ? extractSVGInnerContent(renderWrapBackSVG(state.wrap)) : '';
-  const frontMarkup = state.stems.length ? extractSVGInnerContent(renderWrapFrontSVG(state.wrap)) : '';
-  const ribbonMarkup = state.stems.length ? extractSVGInnerContent(renderRibbonSVG(state.ribbon, state.wrap)) : '';
+  const backMarkup = targetState.stems.length
+    ? extractSVGInnerContent(renderWrapBackSVG(targetState.wrap))
+    : '';
+  const frontMarkup = targetState.stems.length
+    ? extractSVGInnerContent(renderWrapFrontSVG(targetState.wrap))
+    : '';
+  const ribbonMarkup = targetState.stems.length
+    ? extractSVGInnerContent(renderRibbonSVG(targetState.ribbon, targetState.wrap))
+    : '';
 
   const stemsMarkup = arranged
     .map((stem) => {
       const stemSVG = getFlowerSVG(stem.type, {
-        variant: stem.variant || 'coral',
+        variant: stem.variant || undefined,
+        shape: stem.shape || undefined,
+        customLabel: stem.customLabel || '',
         idSuffix: `exp-${stem.uid}`
       });
       const inner = extractSVGInnerContent(stemSVG);
@@ -791,9 +1205,17 @@ function buildCompositeBouquetSVGString(width = 440, height = 540) {
     .join('\n');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 540" width="${width}" height="${height}">
-    <g id="export-wrap-back">${backMarkup}</g>
-    <g id="export-stems">${stemsMarkup}</g>
-    <g id="export-wrap-front">${frontMarkup}</g>
+    <defs>
+      <filter id="export-paper-tooth" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.042" numOctaves="2" seed="7" result="toothNoise" />
+        <feDisplacementMap in="SourceGraphic" in2="toothNoise" scale="1.35" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+    <g filter="url(#export-paper-tooth)">
+      <g id="export-wrap-back">${backMarkup}</g>
+      <g id="export-stems">${stemsMarkup}</g>
+      <g id="export-wrap-front">${frontMarkup}</g>
+    </g>
     <g id="export-ribbon">${ribbonMarkup}</g>
   </svg>`;
 }
@@ -831,23 +1253,20 @@ async function exportBouquetCard() {
     canvas.height = 1520;
     const ctx = canvas.getContext('2d');
 
-    // Warm herbarium paper background
     ctx.fillStyle = '#F6F3EC';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Outer & inner hairline frames
     ctx.strokeStyle = '#D8D3C8';
     ctx.lineWidth = 2;
     ctx.strokeRect(38, 38, canvas.width - 76, canvas.height - 76);
 
-    // Masthead
     ctx.fillStyle = '#1F241F';
     ctx.font = '600 44px "Cormorant Garamond", Georgia, serif';
     ctx.fillText('Atelier Flora', 76, 106);
 
     ctx.fillStyle = '#5C6158';
-    ctx.font = '400 18px "JetBrains Mono", monospace';
-    ctx.fillText('BOTANICAL RECIPE CARD  ·  HERBARIUM PLATE NO. 01', 76, 138);
+    ctx.font = '400 17px "JetBrains Mono", monospace';
+    ctx.fillText('BOTANICAL KEEPSAKE RECIPE  ·  HAND-TIED COMPOSITION', 76, 138);
 
     ctx.strokeStyle = '#D8D3C8';
     ctx.lineWidth = 1.5;
@@ -856,7 +1275,6 @@ async function exportBouquetCard() {
     ctx.lineTo(canvas.width - 76, 162);
     ctx.stroke();
 
-    // Render composite bouquet SVG onto canvas
     const svgString = buildCompositeBouquetSVGString(880, 1080);
     const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(svgBlob);
@@ -875,7 +1293,6 @@ async function exportBouquetCard() {
       img.src = url;
     });
 
-    // Bottom Recipe & Note Strip
     const footerTop = 1246;
     ctx.fillStyle = '#EFECE4';
     ctx.fillRect(76, footerTop, canvas.width - 152, 200);
@@ -883,45 +1300,29 @@ async function exportBouquetCard() {
     ctx.lineWidth = 1.5;
     ctx.strokeRect(76, footerTop, canvas.width - 152, 200);
 
-    // Divider between recipe and note
     ctx.beginPath();
     ctx.moveTo(600, footerTop + 20);
     ctx.lineTo(600, footerTop + 180);
     ctx.stroke();
 
-    // Left: Recipe Summary
     ctx.fillStyle = '#5C6158';
-    ctx.font = '500 16px "JetBrains Mono", monospace';
+    ctx.font = '500 15px "JetBrains Mono", monospace';
     ctx.fillText(
-      `STEMS (${state.stems.length}) · ${WRAP_STYLES[state.wrap].shortLabel.toUpperCase()} · ${RIBBON_STYLES[state.ribbon].label.toUpperCase()}`,
+      `STEMS (${state.stems.length}) · ${WRAP_STYLES[state.wrap].shortLabel.toUpperCase()} · ${RIBBON_STYLES[state.ribbon].shortLabel.toUpperCase()}`,
       104,
       footerTop + 38
     );
 
-    const grouped = new Map();
-    for (const stem of state.stems) {
-      const key = stem.type === 'tulip' ? `tulip:${stem.variant || 'coral'}` : stem.type;
-      if (!grouped.has(key)) {
-        const spec = FLOWER_CATALOG[stem.type];
-        const pal = stem.type === 'tulip' ? TULIP_PALETTES[stem.variant || 'coral'] : null;
-        grouped.set(key, {
-          label: `${pal ? `${spec.name} (${pal.label})` : spec.name}`,
-          count: 0
-        });
-      }
-      grouped.get(key).count++;
-    }
-
-    let lineY = footerTop + 74;
+    const entries = getGroupedRecipeEntries();
+    let lineY = footerTop + 72;
     ctx.fillStyle = '#1F241F';
-    ctx.font = '400 22px "DM Sans", sans-serif';
-    for (const entry of grouped.values()) {
-      ctx.fillText(`×${entry.count}  ${entry.label}`, 104, lineY);
-      lineY += 28;
+    ctx.font = '400 20px "DM Sans", sans-serif';
+    for (const entry of entries) {
+      ctx.fillText(`×${entry.count}  ${entry.name}`, 104, lineY);
+      lineY += 26;
       if (lineY > footerTop + 184) break;
     }
 
-    // Right: Gift Note
     const toText = state.note.to.trim();
     const msgText = state.note.body.trim();
     const fromText = state.note.from.trim();
@@ -968,7 +1369,7 @@ function handlePrintRecipe() {
   const fromText = escapeHTML(state.note.from.trim());
 
   dom.printDetails.innerHTML = `
-    <p><strong>Wrapping:</strong> ${WRAP_STYLES[state.wrap].label} &nbsp;&middot;&nbsp; <strong>Ribbon:</strong> ${RIBBON_STYLES[state.ribbon].label}</p>
+    <p><strong>Wrapping:</strong> ${escapeHTML(WRAP_STYLES[state.wrap].label)} &nbsp;&middot;&nbsp; <strong>Ribbon:</strong> ${escapeHTML(RIBBON_STYLES[state.ribbon].label)}</p>
     <ul class="recipe-list">${itemsHTML}</ul>
     ${
       toText || msgText || fromText
@@ -994,19 +1395,124 @@ async function copyShareLink() {
   }
 }
 
-// Event Listeners
 function bindEvents() {
-  // Specimen Drawer clicks (delegated)
+  dom.specimenList.addEventListener('input', (e) => {
+    if (e.target.id === 'custom-color-picker') {
+      state.customDraftHex = normalizeHex(e.target.value) || state.customDraftHex;
+    } else if (e.target.id === 'custom-color-name') {
+      state.customDraftLabel = e.target.value;
+    }
+  });
+
+  dom.specimenList.addEventListener('keydown', (e) => {
+    const popover = e.target.closest('.custom-color-popover');
+    if (!popover) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      popover.querySelector('[data-save-custom]')?.click();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      popover.querySelector('[data-cancel-custom]')?.click();
+    }
+  });
+
   dom.specimenList.addEventListener('click', (e) => {
-    const swatchBtn = e.target.closest('[data-tulip-variant]');
-    if (swatchBtn) {
+    // Keep clicks inside inline custom color popover from adding stems
+    if (e.target.closest('.custom-color-popover')) {
       e.stopPropagation();
-      const variant = swatchBtn.dataset.tulipVariant;
-      if (TULIP_PALETTES[variant]) {
-        state.tulipVariant = variant;
+
+      const saveBtn = e.target.closest('[data-save-custom]');
+      if (saveBtn) {
+        const kind = saveBtn.dataset.saveCustom;
+        const hex = normalizeHex(state.customDraftHex);
+        if (!hex) return;
+        const label = state.customDraftLabel.trim().slice(0, 22);
+        const list = state.customColors[kind];
+        const existingIdx = list.findIndex((c) => c.hex === hex);
+        if (existingIdx >= 0) {
+          list[existingIdx] = { hex, label };
+        } else {
+          list.push({ hex, label });
+        }
+        saveCustomColors(state.customColors);
+        if (kind === 'rose') {
+          state.roseVariant = hex;
+        } else {
+          state.tulipVariant = hex;
+        }
+        state.customPickerFor = null;
+        state.customDraftLabel = '';
+        persistState();
+        renderSpecimenDrawer();
+        showStatus(`Saved custom ${kind} color ${label || hex}`);
+        return;
+      }
+
+      if (e.target.closest('[data-cancel-custom]')) {
+        state.customPickerFor = null;
+        state.customDraftLabel = '';
+        renderSpecimenDrawer();
+      }
+      return;
+    }
+
+    const deleteCustomBtn = e.target.closest('[data-delete-custom]');
+    if (deleteCustomBtn) {
+      e.stopPropagation();
+      const [kind, idxStr] = deleteCustomBtn.dataset.deleteCustom.split(':');
+      const idx = Number(idxStr);
+      const list = state.customColors[kind];
+      if (list && list[idx]) {
+        const removed = list.splice(idx, 1)[0];
+        saveCustomColors(state.customColors);
+        if (kind === 'rose' && normalizeHex(state.roseVariant) === removed.hex) {
+          state.roseVariant = 'crimson';
+        }
+        if (kind === 'tulip' && normalizeHex(state.tulipVariant) === removed.hex) {
+          state.tulipVariant = 'coral';
+        }
         persistState();
         renderSpecimenDrawer();
       }
+      return;
+    }
+
+    const openCustomBtn = e.target.closest('[data-open-custom]');
+    if (openCustomBtn) {
+      e.stopPropagation();
+      const kind = openCustomBtn.dataset.openCustom;
+      if (state.customPickerFor === kind) {
+        state.customPickerFor = null;
+      } else {
+        state.customPickerFor = kind;
+        const current = kind === 'rose' ? state.roseVariant : state.tulipVariant;
+        state.customDraftHex = resolveFlowerPalette(kind, current).swatch;
+        state.customDraftLabel = '';
+      }
+      renderSpecimenDrawer();
+      return;
+    }
+
+    const shapeBtn = e.target.closest('[data-rose-shape]');
+    if (shapeBtn) {
+      e.stopPropagation();
+      state.roseShape = shapeBtn.dataset.roseShape === 'garden' ? 'garden' : 'classic';
+      persistState();
+      renderSpecimenDrawer();
+      return;
+    }
+
+    const swatchBtn = e.target.closest('[data-palette-kind]');
+    if (swatchBtn) {
+      e.stopPropagation();
+      const { paletteKind, paletteValue } = swatchBtn.dataset;
+      if (paletteKind === 'rose') {
+        state.roseVariant = paletteValue;
+      } else if (paletteKind === 'tulip') {
+        state.tulipVariant = paletteValue;
+      }
+      persistState();
+      renderSpecimenDrawer();
       return;
     }
 
@@ -1022,7 +1528,6 @@ function bindEvents() {
     }
   });
 
-  // Wrap & Ribbon Radio Groups
   dom.wrapOptions.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-wrap-id]');
     if (!btn) return;
@@ -1045,7 +1550,6 @@ function bindEvents() {
     }
   });
 
-  // Note Inputs
   const onNoteInput = () => {
     state.note.to = dom.noteTo.value;
     state.note.from = dom.noteFrom.value;
@@ -1057,14 +1561,12 @@ function bindEvents() {
   dom.noteFrom.addEventListener('input', onNoteInput);
   dom.noteBody.addEventListener('input', onNoteInput);
 
-  // Canvas background click deselects
   dom.stageViewport.addEventListener('pointerdown', (e) => {
     if (!e.target.closest('.stem-slot')) {
       selectStem(null);
     }
   });
 
-  // Inspector Controls
   dom.btnRotLeft.addEventListener('click', () => {
     updateSelectedStem((stem) => {
       const arranged = arrangeBouquet(state.stems, FLOWER_CATALOG).find((s) => s.uid === stem.uid);
@@ -1110,7 +1612,6 @@ function bindEvents() {
 
   dom.btnDeselect.addEventListener('click', () => selectStem(null));
 
-  // Header & Quick Actions
   dom.btnClear.addEventListener('click', clearBouquet);
   dom.btnSample.addEventListener('click', loadSampleStudy);
   dom.btnEmptySample.addEventListener('click', loadSampleStudy);
@@ -1119,7 +1620,6 @@ function bindEvents() {
   dom.btnExport.addEventListener('click', exportBouquetCard);
   dom.btnPrint.addEventListener('click', handlePrintRecipe);
 
-  // Keyboard shortcuts for selected stem manipulation
   window.addEventListener('keydown', (e) => {
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -1140,6 +1640,5 @@ function bindEvents() {
   });
 }
 
-// Initialize Application
 bindEvents();
 renderAll();

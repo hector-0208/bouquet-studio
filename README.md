@@ -1,27 +1,28 @@
 # Atelier Flora — Interactive Bouquet Composer
 
-A lightweight, tactile single-page botanical bouquet composer built with zero-bloat vanilla HTML5, CSS3, and ES Modules. Inspired by [digibouquet.com](https://www.digibouquet.com) and styled as an archival herbarium workbench.
+A lightweight, tactile single-page botanical bouquet composer built with zero-bloat vanilla HTML5, CSS3, and ES Modules. Inspired by [digibouquet.com](https://www.digibouquet.com) and styled as a warm, cotton-paper keepsake studio.
 
 ## Features
 
-- **Specimen Drawer:** Compose arrangements up to 15 stems from five multi-layered botanical SVG illustrations:
-  - **Crimson Rose** (*Rosa gallica*) — Focal bloom
-  - **Alabaster White Rose** (*Rosa alba*) — Focal bloom
-  - **Dutch Tulip** (*Tulipa gesneriana*) — Arching bloom in Soft Coral, Butter Yellow, or Plum
-  - **Baby's Breath** (*Gypsophila paniculata*) — Delicate cloud filler
+- **Specimen Drawer & Unified Color System:** Compose arrangements up to 15 stems from multi-layered botanical SVG illustrations:
+  - **Garden & Classic Rose** (*Rosa gallica · alba*) — Classic high-centered and open Garden Cup forms in Crimson, Alabaster White, Blush Pink, Dusty Rose, Peach Champagne, and Buttercream
+  - **Dutch Tulip** (*Tulipa gesneriana*) — Arching bloom in Soft Coral, Butter Yellow, Plum, Petal Pink, Ivory White, and Lavender
+  - **Baby's Breath** (*Gypsophila paniculata*) — Delicate 5-petaled cloud filler
   - **Silver Dollar Eucalyptus** (*Eucalyptus cinerea*) — Base greenery
-- **Organic Radial Arrangement:** Stems fan around a shared binding tie-point (`transform-origin: 50% 88%`) with automatic depth layering (foliage, arching blooms, focal roses, and filler sprigs).
-- **Direct Canvas Editing:** Click any stem to tilt, drag horizontally to fan, bring forward/send backward, or remove individual stems.
-- **Wrapping & Ribbon Station:** Switch between Unbleached Kraft, Pressed Linen, Charcoal Tissue, or Bare Tied Stems paired with Burgundy Velvet, Raw Twine, or Olive Silk ribbon.
-- **Gift Note, Sharing & Export:** Tuck a typographic gift note into the bouquet, share arrangements via compact URL parameters (`?b=...`), print a clean recipe sheet, or export a `1200×1520` PNG botanical recipe card.
+- **Custom Color Creator:** Pick any custom hex color for Roses or Tulips (with optional color name); `generateBotanicalPalette()` automatically derives a shaded 6-tone botanical palette, persists saved swatches in `localStorage`, and encodes custom hexes directly in shareable `?b=...` URLs.
+- **Organic Radial Arrangement & Depth:** Stems fan around a shared tie-point (`transform-origin: 50% 88%`) with layered soft contact shadows, subtle SVG paper-tooth edge texture, direct click/drag-to-fan tilting, and z-layer reordering.
+- **Multi-Layered Patterned Wraps & Hand-Tied Ribbons:**
+  - Wraps: Unbleached Kraft, Pressed Linen, Sage Gingham, Blush Polka Dot, Vintage Newsprint, French Pinstripe, Charcoal Tissue, or Bare Tied Stems (with crinkled back collar, shaded inner pocket, and overlapping front fold).
+  - Ribbons: Ballet Pink Satin, Burgundy Velvet, Olive Silk, Raw Twine, Sheer Organza, and Gingham Ribbon with asymmetric drooping loops and swallowtail ends.
+- **Gift Note, Sharing & Export:** Tuck a tilted typographic gift card into the bouquet, copy shareable links (`?b=...`), print a clean recipe sheet, or download a `1200×1520` PNG botanical recipe card.
 
 ## Project Structure
 
-- `index.html` — Semantic workbench layout and print sheet container
-- `styles.css` — Herbarium cotton-paper design tokens, hairline grid layout, and responsive styles
-- `flowers-svg.js` — Dedicated multi-layered botanical SVG artwork for all five specimen types
-- `arranger.js` — Golden-angle/bilateral stem distribution engine and wrapping/ribbon SVG generators
-- `app.js` — State persistence (`localStorage` + URL query serialization), canvas interactions, and PNG/print export
+- `index.html` — Semantic keepsake workbench layout, SVG paper filters, and print sheet container
+- `styles.css` — Cotton-paper tokens, layered contact shadows, custom color popover, and responsive styles
+- `flowers-svg.js` — Dedicated botanical SVG artwork and `generateBotanicalPalette()` HSL shade engine
+- `arranger.js` — Radial stem distribution, 3-layer patterned wrapping cones, and hand-tied ribbon SVGs
+- `app.js` — State persistence (`localStorage` + URL query serialization), custom color manager, canvas drag/tilt, and PNG/print export
 
 ## Running Locally
 
