@@ -830,21 +830,27 @@ textarea:focus-visible,
 .photo-upload-btn {
   display: inline-flex;
   align-items: center;
-  padding: 5px 10px;
-  border: 1px solid var(--accent-sage);
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid var(--ink-primary);
   background-color: var(--bg-paper);
-  color: var(--accent-sage);
+  color: var(--ink-primary);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.69rem;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  box-shadow: 0 1px 0 rgba(31, 36, 31, 0.08);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.photo-upload-btn:hover {
+.photo-upload-btn:hover,
+.photo-upload-btn:focus-visible {
   background-color: var(--accent-sage);
+  border-color: var(--accent-sage);
   color: var(--bg-paper);
+  outline: none;
 }
 
 .mini-btn--danger {
@@ -1252,7 +1258,7 @@ textarea:focus-visible,
 }
 
 .polaroid-tucked:hover .tucked-tap-hint,
-body.is-keepsake .tucked-tap-hint {
+body.is-keepsake-mode .tucked-tap-hint {
   opacity: 0.92;
 }
 
@@ -2028,27 +2034,27 @@ body.is-keepsake-mode .canvas-pane.is-dark-mat .keepsake-actions .action-btn--pr
   }
 
   /* Responsive Keepsake Mode Header & Above-the-Fold Presentation */
-  body.is-keepsake .keepsake-header {
+  body.is-keepsake-mode .keepsake-header {
     padding: 18px 16px 4px;
   }
 
-  body.is-keepsake .keepsake-heading {
+  body.is-keepsake-mode .keepsake-heading {
     font-size: 1.55rem;
   }
 
-  body.is-keepsake .stage-viewport {
+  body.is-keepsake-mode .stage-viewport {
     padding-top: 4px;
     padding-bottom: 26px;
   }
 
-  body.is-keepsake .keepsake-actions {
+  body.is-keepsake-mode .keepsake-actions {
     padding: 6px 14px 20px;
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
   }
 
-  body.is-keepsake .keepsake-actions .action-btn {
+  body.is-keepsake-mode .keepsake-actions .action-btn {
     width: 100%;
     max-width: 310px;
     justify-content: center;

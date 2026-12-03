@@ -1666,7 +1666,7 @@ function syncPolaroidAndSealUI() {
     dom.photoDate.value = dateVal;
   }
   if (dom.photoUploadLabel) {
-    dom.photoUploadLabel.textContent = photoSrc ? 'Replace Photo' : 'Attach Photo';
+    dom.photoUploadLabel.textContent = photoSrc ? 'Change Photo' : 'Choose Photo';
   }
   if (dom.btnRemovePhoto) {
     dom.btnRemovePhoto.hidden = !photoSrc;
@@ -1682,7 +1682,7 @@ function syncPolaroidAndSealUI() {
     }
   }
 
-  const total = getTotalStems();
+  const total = state.stems.length;
   const hasNote = Boolean(state.note.to.trim() || state.note.body.trim() || state.note.from.trim());
   const hasPhoto = Boolean(photoSrc);
   const hasCaption = Boolean(captionVal.trim());
@@ -1837,7 +1837,7 @@ function drawCanvasWaxSeal(ctx, cx, cy, radius, sealId = 'crimson') {
 }
 
 async function exportBouquetCardWithPolaroid() {
-  const total = getTotalStems();
+  const total = state.stems.length;
   if (total === 0) return;
 
   showStatus('Rendering archival keepsake card...');
@@ -2994,6 +2994,14 @@ function bindEvents() {
         showStatus('Could not read that image file', true);
       } finally {
         e.target.value = '';
+      }
+    });
+
+    const uploadBtn = document.querySelector('label[for="photo-upload"]');
+    uploadBtn?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        dom.photoUpload.click();
       }
     });
   }

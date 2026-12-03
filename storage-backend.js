@@ -8,8 +8,9 @@
  */
 
 export const STORAGE_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  preferredMode: 'auto', // 'auto' | 'supabase' | 'localApi' | 'urlFallback'
+  supabaseUrl: 'https://spatqceluwuksxmurvns.supabase.co',
+  supabaseAnonKey: 'sb_publishable_a-nnlaShhQXV6J06jxxRlQ_Qv-l4teW',
   supabaseBucket: 'bouquet-photos',
   supabaseTable: 'bouquets',
   localApiPrefix: '',
@@ -46,7 +47,9 @@ function isLocalHttpOrigin() {
 
 export function detectBackendMode() {
   const cfg = getConfig();
-  if (cfg.supabaseUrl && cfg.supabaseAnonKey) {
+  if (cfg.preferredMode === 'urlFallback') return 'urlFallback';
+  if (cfg.preferredMode === 'localApi' && isLocalHttpOrigin()) return 'localApi';
+  if (cfg.supabaseUrl && cfg.supabaseAnonKey && cfg.preferredMode !== 'localApi') {
     return 'supabase';
   }
   if (isLocalHttpOrigin()) {
@@ -157,7 +160,6 @@ async function saveViaSupabase(cfg, { state, photoDataUrl, photoUrl }) {
           apikey: cfg.supabaseAnonKey,
           Authorization: `Bearer ${cfg.supabaseAnonKey}`,
           'Content-Type': mime,
-          'x-upsert': 'true',
         },
         body: blob,
       }
