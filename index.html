@@ -66,6 +66,14 @@
           <span>Clear</span>
         </button>
 
+        <button type="button" class="action-btn" id="btn-preview-keepsake" title="Preview recipient keepsake reveal">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 10s3-5 7.5-5 7.5 5 7.5 5-3 5-7.5 5-7.5-5-7.5-5Z" />
+            <path d="M10 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z" />
+          </svg>
+          <span>Preview Keepsake</span>
+        </button>
+
         <button type="button" class="action-btn" id="btn-print" title="Print botanical recipe card">
           <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 7V3h8v4" />
@@ -75,7 +83,7 @@
           <span>Print</span>
         </button>
 
-        <button type="button" class="action-btn" id="btn-share" title="Copy shareable bouquet URL">
+        <button type="button" class="action-btn" id="btn-share" title="Copy shareable recipient keepsake URL">
           <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M8.5 11.5l3-3" />
             <path d="M10.5 6.5l1.4-1.4a2.8 2.8 0 0 1 4 4l-1.4 1.4" />
@@ -97,8 +105,8 @@
 
     <!-- Asymmetric Split-Screen Workbench -->
     <main class="workbench">
-      <!-- Left Studio Tray: Specimens, Wrapping & Gift Note -->
-      <aside class="studio-tray" aria-label="Specimen and wrapping controls">
+      <!-- Left Studio Tray: Specimens, Mat/Wrapping, Arranged Layers & Note -->
+      <aside class="studio-tray" aria-label="Specimen, stationery, and layer controls">
         <!-- Section 01: Specimen Drawer -->
         <section class="tray-section" aria-labelledby="heading-specimens">
           <div class="section-header">
@@ -113,14 +121,25 @@
           </div>
         </section>
 
-        <!-- Section 02: Wrapping & Ribbon Station -->
+        <!-- Section 02: Stationery Mat, Wrapping & Ribbon -->
         <section class="tray-section" aria-labelledby="heading-wrap">
           <div class="section-header">
             <h2 id="heading-wrap" class="section-title">
               <span class="section-index">02</span>
-              Wrapping &amp; Ribbon
+              Mat, Wrap &amp; Ribbon
             </h2>
             <span class="section-hint" id="wrap-active-label">Unbleached Kraft</span>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header-row">
+              <span class="control-label">Background / Stationery Mat</span>
+              <span class="control-sub-val" id="bg-active-label">Warm Cotton</span>
+            </div>
+            <div class="swatch-grid" id="bg-options" role="radiogroup" aria-label="Canvas stationery background">
+              <!-- Populated dynamically by app.js -->
+            </div>
+            <div id="bg-custom-popover-host"></div>
           </div>
 
           <div class="control-group">
@@ -138,12 +157,26 @@
           </div>
         </section>
 
-        <!-- Section 03: Botanical Note & Recipe -->
+        <!-- Section 03: Interactive Arranged Stems (Layers) -->
+        <section class="tray-section" aria-labelledby="heading-layers">
+          <div class="section-header">
+            <h2 id="heading-layers" class="section-title">
+              <span class="section-index">03</span>
+              Arranged Stems
+            </h2>
+            <span class="section-hint" id="layers-meta">Front &rarr; Back</span>
+          </div>
+          <ul class="arranged-stems-list" id="arranged-stems-list" aria-live="polite">
+            <!-- Populated dynamically by app.js -->
+          </ul>
+        </section>
+
+        <!-- Section 04: Botanical Gift Note -->
         <section class="tray-section tray-section--note" aria-labelledby="heading-note">
           <div class="section-header">
             <h2 id="heading-note" class="section-title">
-              <span class="section-index">03</span>
-              Gift Note &amp; Recipe
+              <span class="section-index">04</span>
+              Gift Note
             </h2>
             <span class="section-hint" id="note-char-count">0 / 140</span>
           </div>
@@ -164,21 +197,11 @@
               <textarea id="note-body" class="text-area" rows="2" maxlength="140" placeholder="Short typographic note tucked into the stems..."></textarea>
             </label>
           </div>
-
-          <div class="recipe-box" aria-live="polite">
-            <div class="recipe-header">
-              <span class="recipe-title">Botanical Recipe</span>
-              <span class="recipe-meta" id="recipe-meta">0 stems</span>
-            </div>
-            <ul class="recipe-list" id="recipe-list">
-              <!-- Populated dynamically by app.js -->
-            </ul>
-          </div>
         </section>
       </aside>
 
-      <!-- Center/Right Cotton-Paper Composition Mat -->
-      <section class="canvas-pane" aria-label="Bouquet composition workbench">
+      <!-- Center/Right Stationery Composition Mat -->
+      <section class="canvas-pane" id="canvas-pane" aria-label="Bouquet composition workbench">
         <!-- Subtle Paper Grain Texture Layer -->
         <div class="paper-grain-overlay" aria-hidden="true">
           <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
@@ -186,20 +209,26 @@
           </svg>
         </div>
 
-        <!-- Minimal Top Mat Controls -->
+        <!-- Editor Top Mat Controls -->
         <div class="canvas-topbar">
           <span class="mat-caption">Hand-Tied Keepsake</span>
           <div class="canvas-quick-actions">
             <button type="button" class="mini-btn" id="btn-sample" title="Load sample keepsake bouquet">
               Sample Study
             </button>
-            <button type="button" class="mini-btn" id="btn-rebalance" title="Reset manual rotation and layer nudges">
+            <button type="button" class="mini-btn" id="btn-rebalance" title="Reset manual rotation angles">
               Re-balance Fan
             </button>
           </div>
         </div>
 
-        <!-- Clean Cotton-Paper Composition Stage -->
+        <!-- Recipient Keepsake Header (Shown only in Keepsake Mode) -->
+        <header class="keepsake-header" id="keepsake-header" hidden>
+          <span class="keepsake-eyebrow">Atelier Flora</span>
+          <h2 class="keepsake-heading" id="keepsake-heading">A hand-tied bouquet</h2>
+        </header>
+
+        <!-- Clean Stationery Composition Stage -->
         <div class="stage-viewport" id="stage-viewport">
           <div class="bouquet-stage" id="bouquet-stage" tabindex="-1">
             <!-- Empty Bench State -->
@@ -218,7 +247,7 @@
             <!-- Layer 1: Crinkled Back Collar & Shaded Inner Pocket (z-index: 2) -->
             <div class="bouquet-layer bouquet-wrap-back" id="wrap-back-layer" aria-hidden="true"></div>
 
-            <!-- Layer 2: Organic Radial Stems with Depth Shadows (z-index: 10..55) -->
+            <!-- Layer 2: Organic Radial Stems with Depth Shadows (z-index: 10..24) -->
             <div class="bouquet-layer bouquet-stems" id="stems-layer"></div>
 
             <!-- Layer 3: Asymmetric Overlapping Front Fold (z-index: 60, pointer-events: none) -->
@@ -237,18 +266,44 @@
           </div>
         </div>
 
-        <!-- Bottom Stem Inspector & Live Status Bar -->
+        <!-- Recipient Keepsake Footer Actions (Shown only in Keepsake Mode) -->
+        <footer class="keepsake-actions" id="keepsake-actions" hidden>
+          <button type="button" class="action-btn action-btn--primary" id="btn-keepsake-download">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 3v10" />
+              <path d="M6.5 9.5L10 13l3.5-3.5" />
+              <path d="M4 15.5h12" />
+            </svg>
+            <span>Download Keepsake Card</span>
+          </button>
+          <button type="button" class="action-btn" id="btn-keepsake-create">
+            <span>Make Your Own Bouquet</span>
+          </button>
+        </footer>
+
+        <!-- Bottom Stem Inspector & In-Place Flower Editor -->
         <footer class="inspector-bar" id="inspector-bar">
           <div class="inspector-idle" id="inspector-idle">
-            <span class="inspector-prompt">Click any bloom or stem to tilt, bring forward, or remove &middot; Drag horizontally to fan</span>
+            <span class="inspector-prompt">Click any bloom or pick from Arranged Stems to edit color, flip, size, angle, or order</span>
             <span class="status-pill" id="status-message" role="status" aria-live="polite"></span>
           </div>
 
           <div class="inspector-active" id="inspector-active" hidden>
-            <div class="inspector-identity">
-              <strong class="inspector-name" id="insp-name">Rose</strong>
-              <em class="inspector-latin" id="insp-latin">Rosa gallica</em>
-              <span class="inspector-coords" id="insp-coords">&theta; 0&deg; &middot; Z 32</span>
+            <div class="inspector-row-top">
+              <div class="inspector-identity">
+                <strong class="inspector-name" id="insp-name">Rose</strong>
+                <em class="inspector-latin" id="insp-latin">Rosa gallica</em>
+                <span class="inspector-coords" id="insp-coords">&theta; 0&deg; &middot; Layer 1</span>
+              </div>
+
+              <!-- In-Place Color & Rose Style Editor for Selected Stem -->
+              <div class="inspector-appearance">
+                <div class="insp-rose-shape" id="insp-rose-shape" role="radiogroup" aria-label="Edit selected rose form" hidden>
+                  <button type="button" class="shape-toggle-btn" data-insp-shape="classic">Classic</button>
+                  <button type="button" class="shape-toggle-btn" data-insp-shape="garden">Garden Cup</button>
+                </div>
+                <div class="insp-color-swatches" id="insp-color-swatches" role="radiogroup" aria-label="Edit selected flower color" hidden></div>
+              </div>
             </div>
 
             <div class="inspector-controls">
@@ -278,28 +333,34 @@
                 </button>
               </div>
 
+              <label class="scale-control" for="insp-scale-slider">
+                <span class="insp-mini-label">Size</span>
+                <input
+                  type="range"
+                  id="insp-scale-slider"
+                  class="angle-slider scale-slider"
+                  min="0.84"
+                  max="1.16"
+                  step="0.02"
+                  aria-label="Adjust stem size"
+                />
+              </label>
+
+              <button type="button" class="insp-btn" id="btn-flip-stem" title="Mirror stem horizontally" aria-pressed="false">
+                <span>&#8644; Flip</span>
+              </button>
+
               <div class="layer-control">
-                <button type="button" class="insp-btn" id="btn-z-back" title="Send stem backward">
-                  <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M10 4v12" />
-                    <path d="M6 12l4 4 4-4" />
-                  </svg>
-                  <span>Back</span>
+                <button type="button" class="insp-btn" id="btn-z-back" title="Send one layer backward">
+                  <span>&darr; Back</span>
                 </button>
-                <button type="button" class="insp-btn" id="btn-z-front" title="Bring stem forward">
-                  <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M10 16V4" />
-                    <path d="M6 8l4-4 4 4" />
-                  </svg>
-                  <span>Front</span>
+                <button type="button" class="insp-btn" id="btn-z-front" title="Bring one layer forward">
+                  <span>&uarr; Front</span>
                 </button>
               </div>
 
               <button type="button" class="insp-btn insp-btn--danger" id="btn-remove-stem" title="Remove stem from bouquet">
-                <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M5 5l10 10M15 5L5 15" />
-                </svg>
-                <span>Remove</span>
+                <span>&times; Remove</span>
               </button>
 
               <button type="button" class="insp-btn" id="btn-deselect" title="Done editing stem">Done</button>

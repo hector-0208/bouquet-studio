@@ -6,6 +6,110 @@
 
 export const MAX_STEMS = 15;
 
+export const ROLE_TIER_PRIORITY = {
+  foliage: 0,
+  filler: 1,
+  secondary: 2,
+  focal: 3
+};
+
+export const BG_ORDER = [
+  'cotton',
+  'blush',
+  'sage',
+  'slate',
+  'parchment',
+  'ginghamMat'
+];
+
+export const BG_STYLES = {
+  cotton: {
+    id: 'cotton',
+    label: 'Warm Cotton',
+    shortLabel: 'Warm Cotton',
+    color: '#F6F3EC',
+    isDark: false,
+    isGingham: false,
+    swatchCSS: 'background-color: #F6F3EC;'
+  },
+  blush: {
+    id: 'blush',
+    label: 'Blush Stationery',
+    shortLabel: 'Blush',
+    color: '#F4E6E8',
+    isDark: false,
+    isGingham: false,
+    swatchCSS: 'background-color: #F4E6E8;'
+  },
+  sage: {
+    id: 'sage',
+    label: 'Sage Linen',
+    shortLabel: 'Sage Linen',
+    color: '#E4EBE3',
+    isDark: false,
+    isGingham: false,
+    swatchCSS: 'background-color: #E4EBE3;'
+  },
+  slate: {
+    id: 'slate',
+    label: 'Botanical Slate',
+    shortLabel: 'Slate',
+    color: '#2F3834',
+    isDark: true,
+    isGingham: false,
+    swatchCSS: 'background-color: #2F3834;'
+  },
+  parchment: {
+    id: 'parchment',
+    label: 'Warm Parchment',
+    shortLabel: 'Parchment',
+    color: '#EFE3CE',
+    isDark: false,
+    isGingham: false,
+    swatchCSS: 'background-color: #EFE3CE;'
+  },
+  ginghamMat: {
+    id: 'ginghamMat',
+    label: 'Subtle Gingham Mat',
+    shortLabel: 'Gingham Mat',
+    color: '#F5F1E7',
+    isDark: false,
+    isGingham: true,
+    swatchCSS: 'background-color: #F5F1E7; background-image: repeating-linear-gradient(0deg, rgba(164,155,137,0.18) 0 5px, transparent 5px 10px), repeating-linear-gradient(90deg, rgba(164,155,137,0.18) 0 5px, transparent 5px 10px);'
+  }
+};
+
+export function isDarkHex(hex) {
+  const cleaned = String(hex || '').trim().replace(/^#/, '');
+  if (!/^[0-9a-fA-F]{6}$/.test(cleaned)) return false;
+  const r = parseInt(cleaned.slice(0, 2), 16) / 255;
+  const g = parseInt(cleaned.slice(2, 4), 16) / 255;
+  const b = parseInt(cleaned.slice(4, 6), 16) / 255;
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum < 0.42;
+}
+
+export function resolveBackgroundTheme(bgId, customBgs = []) {
+  if (bgId && BG_STYLES[bgId]) {
+    return BG_STYLES[bgId];
+  }
+  const str = String(bgId || '').trim();
+  const hexMatch = str.match(/^#?([0-9a-fA-F]{6})$/);
+  if (hexMatch) {
+    const hex = `#${hexMatch[1].toUpperCase()}`;
+    const hit = customBgs.find((b) => b.hex === hex);
+    return {
+      id: hex,
+      label: hit?.label || hex,
+      shortLabel: hit?.label || hex,
+      color: hex,
+      isDark: isDarkHex(hex),
+      isGingham: false
+    };
+  }
+  return BG_STYLES.cotton;
+}
+
 /**
  * Shared stage tie-point coordinates:
  * Stage viewBox is 440 x 540.
@@ -183,32 +287,28 @@ export const RIBBON_STYLES = {
 
 const ROLE_CONFIG = {
   foliage: {
-    baseZ: 10,
     maxSpread: 29,
     singleBias: -16,
-    scaleRange: [1.02, 1.08],
+    scaleRange: [0.96, 1.08],
     yRange: [-12, -2]
   },
+  filler: {
+    maxSpread: 25,
+    singleBias: -11,
+    scaleRange: [0.92, 1.04],
+    yRange: [-2, 14]
+  },
   secondary: {
-    baseZ: 20,
     maxSpread: 26,
     singleBias: 15,
-    scaleRange: [0.98, 1.04],
+    scaleRange: [0.95, 1.05],
     yRange: [-6, 8]
   },
   focal: {
-    baseZ: 30,
     maxSpread: 19,
     singleBias: -3,
-    scaleRange: [0.95, 1.03],
+    scaleRange: [0.94, 1.04],
     yRange: [2, 20]
-  },
-  filler: {
-    baseZ: 40,
-    maxSpread: 24,
-    singleBias: -11,
-    scaleRange: [0.92, 1.01],
-    yRange: [0, 16]
   }
 };
 
@@ -249,6 +349,7 @@ function getFanSlotPosition(slotIndex, totalInRole) {
 
 /**
  * Arrange stems into organic radial positions around the tie-point.
+ * Fan angles remain stable per stem seed/creation order while zIndex strictly obeys layerOrder.
  * @param {Array<Object>} stems - Array of stem state objects
  * @param {Object} catalog - FLOWER_CATALOG metadata keyed by stem.type
  * @returns {Array<Object>} Arranged stem layout objects
@@ -256,16 +357,36 @@ function getFanSlotPosition(slotIndex, totalInRole) {
 export function arrangeBouquet(stems, catalog) {
   const buckets = {
     foliage: [],
+    filler: [],
     secondary: [],
-    focal: [],
-    filler: []
+    focal: []
   };
 
-  stems.forEach((stem, index) => {
+  // Sort deterministically by creation sequence/seed for stable fan positions
+  const fanOrdered = stems
+    .map((stem, idx) => ({ stem, idx }))
+    .sort((a, b) => (a.stem.seed ?? a.idx) - (b.stem.seed ?? b.idx));
+
+  fanOrdered.forEach(({ stem, idx }) => {
     const spec = catalog[stem.type];
     const role = spec ? spec.role : 'focal';
     if (!buckets[role]) buckets[role] = [];
-    buckets[role].push({ stem, spec, orderIndex: index });
+    buckets[role].push({ stem, spec, orderIndex: idx });
+  });
+
+  // Compute exact normalized layerOrder -> contiguous zIndex (10 .. 10+N-1)
+  const stackOrdered = stems
+    .map((stem, idx) => ({ stem, idx }))
+    .sort((a, b) => {
+      const la = typeof a.stem.layerOrder === 'number' ? a.stem.layerOrder : a.idx;
+      const lb = typeof b.stem.layerOrder === 'number' ? b.stem.layerOrder : b.idx;
+      if (la !== lb) return la - lb;
+      return a.idx - b.idx;
+    });
+
+  const layerRankByUid = new Map();
+  stackOrdered.forEach(({ stem }, rank) => {
+    layerRankByUid.set(stem.uid, rank);
   });
 
   const computedByUid = new Map();
@@ -300,13 +421,17 @@ export function arrangeBouquet(stems, catalog) {
           : minY + ((slotIndex % 3) / 2) * (maxY - minY) + jitterY;
 
       const [minS, maxS] = cfg.scaleRange;
-      const scale = Number(
+      const autoScale = Number(
         (minS + ((jitterScale + 1) / 2) * (maxS - minS)).toFixed(3)
       );
+      const scale =
+        typeof stem.scale === 'number' && Number.isFinite(stem.scale)
+          ? Number(Math.max(0.84, Math.min(1.16, stem.scale)).toFixed(3))
+          : autoScale;
 
-      const defaultZ = spec ? spec.defaultZIndex : cfg.baseZ;
-      const manualZ = Number(stem.zOffset) || 0;
-      const zIndex = Math.max(5, Math.min(55, defaultZ + slotIndex + manualZ));
+      const flipX = Boolean(stem.flipX);
+      const layerOrder = layerRankByUid.get(stem.uid) ?? 0;
+      const zIndex = 10 + layerOrder;
 
       computedByUid.set(stem.uid, {
         ...stem,
@@ -316,6 +441,8 @@ export function arrangeBouquet(stems, catalog) {
         angle: Number(angle.toFixed(1)),
         yOffset: Number(yOffset.toFixed(1)),
         scale,
+        flipX,
+        layerOrder,
         zIndex
       });
     });
