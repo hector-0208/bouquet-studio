@@ -236,7 +236,7 @@ export function resolveFlowerPalette(flowerType, variant = '', customLabel = '')
   const presets = isRose ? ROSE_PALETTES : TULIP_PALETTES;
   const fallbackKey = flowerType === 'whiteRose' ? 'white' : isRose ? 'crimson' : 'coral';
 
-  if (variant && presets[variant]) {
+  if (typeof variant === 'string' && Object.hasOwn(presets, variant)) {
     return presets[variant];
   }
 
@@ -728,9 +728,10 @@ export const FLOWER_CATALOG = {
  * @returns {string} Inline SVG markup string
  */
 export function getFlowerSVG(flowerId, options = {}) {
-  const item = FLOWER_CATALOG[flowerId];
-  if (!item) {
+  if (typeof flowerId !== 'string' || !Object.hasOwn(FLOWER_CATALOG, flowerId)) {
     throw new Error(`Unknown flower ID: "${flowerId}"`);
   }
-  return item.renderSVG(options);
+  const suffix = options.idSuffix;
+  const idSuffix = typeof suffix === 'string' && /^[A-Za-z0-9_-]+$/.test(suffix) ? suffix : '0';
+  return FLOWER_CATALOG[flowerId].renderSVG({ ...options, idSuffix });
 }

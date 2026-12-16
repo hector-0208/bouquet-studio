@@ -90,7 +90,7 @@ export function isDarkHex(hex) {
 }
 
 export function resolveBackgroundTheme(bgId, customBgs = []) {
-  if (bgId && BG_STYLES[bgId]) {
+  if (bgId && Object.hasOwn(BG_STYLES, bgId)) {
     return BG_STYLES[bgId];
   }
   const str = String(bgId || '').trim();
@@ -368,7 +368,7 @@ export function arrangeBouquet(stems, catalog) {
     .sort((a, b) => (a.stem.seed ?? a.idx) - (b.stem.seed ?? b.idx));
 
   fanOrdered.forEach(({ stem, idx }) => {
-    const spec = catalog[stem.type];
+    const spec = Object.hasOwn(catalog, stem.type) ? catalog[stem.type] : null;
     const role = spec ? spec.role : 'focal';
     if (!buckets[role]) buckets[role] = [];
     buckets[role].push({ stem, spec, orderIndex: idx });
@@ -754,7 +754,7 @@ export function renderWrapFrontSVG(wrapId = 'kraft') {
  * Render asymmetric, organic hand-tied bows & ribbons around the waist (y = 445).
  */
 export function renderRibbonSVG(ribbonId = 'ballet', wrapId = 'kraft') {
-  const r = RIBBON_STYLES[ribbonId] || RIBBON_STYLES.ballet;
+  const r = Object.hasOwn(RIBBON_STYLES, ribbonId) ? RIBBON_STYLES[ribbonId] : RIBBON_STYLES.ballet;
   const bandHalfWidth = wrapId === 'bare' ? 21 : 44;
   const leftX = 220 - bandHalfWidth;
   const rightX = 220 + bandHalfWidth;
@@ -929,7 +929,7 @@ export const WAX_SEAL_STYLES = {
  * Uses only organic <path> geometry (zero <circle> primitives).
  */
 export function renderWaxSealSVG(sealId = 'crimson', idSuffix = 'card') {
-  const s = WAX_SEAL_STYLES[sealId] || WAX_SEAL_STYLES.crimson;
+  const s = Object.hasOwn(WAX_SEAL_STYLES, sealId) ? WAX_SEAL_STYLES[sealId] : WAX_SEAL_STYLES.crimson;
   const uid = String(idSuffix).replace(/[^A-Za-z0-9_-]/g, '') || 'card';
 
   return `

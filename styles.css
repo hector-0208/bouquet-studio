@@ -1019,6 +1019,7 @@ textarea:focus-visible,
 /* Individual Stem Slot (100% opaque, layered shadows, clean glow when selected) */
 .stem-slot {
   position: absolute;
+  touch-action: pan-y;
   left: 22.727%;
   top: 7.407%;
   width: 54.545%;
@@ -1044,6 +1045,7 @@ textarea:focus-visible,
 .stem-slot svg path,
 .stem-slot svg g {
   pointer-events: visiblePainted;
+  touch-action: pan-y;
   cursor: grab;
 }
 
@@ -1264,26 +1266,38 @@ body.is-keepsake-mode .tucked-tap-hint {
 
 /* Stage 1 & Stage 2 Enlarged 3D Flippable Polaroid Modal */
 .polaroid-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 1200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: min(calc(100% - 28px), 412px);
+  max-height: 92dvh;
+  margin: auto;
   padding: 20px;
+  overflow: auto;
+  border: 0;
+  background: transparent;
+  color: var(--ink-primary);
 }
 
-.polaroid-scrim {
+.polaroid-modal::backdrop {
+  background-color: rgba(24, 27, 23, 0.64);
+}
+
+.canvas-status {
+  align-self: center;
+  margin: 4px 0;
+}
+
+.canvas-status:empty {
   position: absolute;
-  inset: 0;
-  background-color: rgba(24, 27, 23, 0.54);
-  backdrop-filter: blur(4px);
-  animation: scrimFadeIn 0.25s ease forwards;
+  margin: 0;
 }
 
-@keyframes scrimFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.recipient-status {
+  text-align: center;
+  padding: 16px;
+  color: var(--mat-ink, var(--ink-primary));
+}
+
+.recipient-status[data-state="ready"] {
+  padding-block: 4px;
 }
 
 .polaroid-dialog {
@@ -1312,6 +1326,7 @@ body.is-keepsake-mode .tucked-tap-hint {
 .polaroid-scene {
   width: 100%;
   aspect-ratio: 3 / 3.72;
+  width: min(100%, max(180px, calc((92dvh - 132px) * 0.806)));
   perspective: 1200px;
 }
 
@@ -2122,6 +2137,24 @@ body.is-keepsake-mode .canvas-pane.is-dark-mat .keepsake-actions .action-btn--pr
 }
 
 @media print {
+  .print-polaroid {
+    display: inline-grid;
+    gap: 4px;
+    margin: 14px 0 0;
+    padding: 8px;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-paper);
+    font: italic 1rem var(--font-serif);
+  }
+  .print-polaroid img { width: 140px; height: 112px; object-fit: cover; }
+  .print-note {
+    margin: 16px 0 0;
+    padding-left: 12px;
+    border-left: 2px solid var(--accent-terracotta);
+    font: italic 1.15rem var(--font-serif);
+    white-space: pre-wrap;
+  }
+
   .polaroid-modal,
   .tucked-tap-hint {
     display: none !important;

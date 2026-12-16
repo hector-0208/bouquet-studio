@@ -1,6 +1,9 @@
-# Ignore all Markdown files except README.md
+# Keep the public README and the architecture log.
 *.md
 !README.md
+!PROGRESS.md
+!assets/plates/CREDITS.md
+!supabase/migrations/*.sql
 
 # OS and editor artifacts
 .DS_Store
@@ -14,4 +17,5 @@ __pycache__/
 node_modules/
 dist/
 data/
+assets/plates-candidates/
 .env

@@ -9,6 +9,7 @@
     type="image/svg+xml"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='4' fill='%23FAF8F3'/%3E%3Cpath d='M14 23V10M14 14C10 14 7.5 11 7.5 7.5C11 7.5 14 10 14 14ZM14 11C18 11 20.5 8 20.5 4.5C17 4.5 14 7 14 11ZM14 19C17.5 19 20 16.8 20 14C17 14 14 16 14 19Z' fill='none' stroke='%233E5641' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
   />
+  <meta name="referrer" content="no-referrer" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -268,6 +269,13 @@
           <h2 class="keepsake-heading" id="keepsake-heading">A hand-tied bouquet</h2>
         </header>
 
+        <div class="recipient-status" id="recipient-status" hidden>
+          <p id="recipient-message" role="status" aria-live="polite"></p>
+          <button class="action-btn" id="recipient-retry" type="button" hidden>Retry</button>
+          <button class="action-btn" id="recipient-studio" type="button">Return to Studio</button>
+        </div>
+        <p class="status-pill canvas-status" id="status-message" role="status" aria-live="polite"></p>
+
         <!-- Clean Stationery Composition Stage -->
         <div class="stage-viewport" id="stage-viewport">
           <div class="bouquet-stage" id="bouquet-stage" tabindex="-1">
@@ -323,17 +331,12 @@
         </div>
 
         <!-- Stage 1 & 2 Enlarged 3D Flippable Polaroid Modal -->
-        <div class="polaroid-modal" id="polaroid-modal" hidden>
-          <div class="polaroid-scrim" id="polaroid-scrim" aria-hidden="true"></div>
-          <div class="polaroid-dialog" role="dialog" aria-modal="true" aria-labelledby="polaroid-front-caption">
+        <dialog class="polaroid-modal" id="polaroid-modal" aria-label="Keepsake card">
+          <div class="polaroid-dialog">
             <div class="polaroid-scene">
               <div
                 class="polaroid-card-3d"
                 id="polaroid-card-3d"
-                tabindex="0"
-                role="button"
-                aria-pressed="false"
-                aria-label="Flip card between photo front and wax-sealed note back"
               >
                 <!-- Front Face: Polaroid Photo + Handwritten Caption & Date Strip -->
                 <div class="polaroid-face polaroid-face--front">
@@ -361,7 +364,7 @@
                 </div>
 
                 <!-- Back Face: Botanical Stationery Note + Embossed Wax Seal -->
-                <div class="polaroid-face polaroid-face--back">
+                <div class="polaroid-face polaroid-face--back" aria-hidden="true" inert>
                   <div class="polaroid-note-frame">
                     <div class="polaroid-note-top-meta">Atelier Flora · Botanical Keepsake</div>
                     <p class="polaroid-back-to" id="polaroid-back-to"></p>
@@ -381,7 +384,7 @@
             </div>
             <p class="polaroid-modal-hint">Click card to flip · Press Esc to tuck back</p>
           </div>
-        </div>
+        </dialog>
 
         <!-- Recipient Keepsake Footer Actions (Shown only in Keepsake Mode) -->
         <footer class="keepsake-actions" id="keepsake-actions" hidden>
@@ -402,7 +405,6 @@
         <footer class="inspector-bar" id="inspector-bar">
           <div class="inspector-idle" id="inspector-idle">
             <span class="inspector-prompt">Click any bloom or pick from Arranged Stems to edit color, flip, size, angle, or order</span>
-            <span class="status-pill" id="status-message" role="status" aria-live="polite"></span>
           </div>
 
           <div class="inspector-active" id="inspector-active" hidden>

@@ -23,8 +23,10 @@ A lightweight, tactile single-page botanical bouquet composer built with zero-bl
 - `styles.css` — Cotton-paper tokens, 3D card perspective flip styles, Keepsake Mode, and responsive mobile portrait styles
 - `flowers-svg.js` — Dedicated botanical SVG artwork and `generateBotanicalPalette()` HSL shade engine
 - `arranger.js` — Radial stem distribution, 3-layer patterned wrapping cones, hand-tied ribbons, stationery themes, and SVG wax seals
-- `app.js` — State persistence (`localStorage`, URL `?b=` & `?id=`), 4 Sample Study presets, client-side `<canvas>` photo compression, Polaroid interaction, and PNG/print export
-- `storage-backend.js` — Pluggable keepsake storage adapter (`localApi`, `supabase` config slot, and static URL fallback)
+- `app.js` — Workbench interactions, print, and recipient routing
+- `state.js`, `codec.js`, `draft-photo.js` — Draft and recipient normalization, versioned and legacy links, and IndexedDB photo storage
+- `scene.js`, `export.js`, `modal.js` — Standalone SVG composition, PNG export, and native Polaroid dialog
+- `storage-backend.js` — Pluggable keepsake storage adapter with local API, Supabase, and static query links
 - `server.mjs` — Zero-dependency Node HTTP server serving the app and `/api/bouquets` + `/uploads/` photo storage
 
 ## Running Locally
@@ -35,4 +37,12 @@ Start the built-in Node server (serves the studio UI plus photo upload & short `
 node server.mjs
 ```
 
-Then open `http://localhost:8175/` in your browser (or set `PORT=...` to customize the port). Static-only hosts (without `POST /api/bouquets`) automatically fall back to compact `?b=...` share links.
+Open `http://127.0.0.1:8175/`. Use `PORT` to change the port and `HOST` to bind to a different interface. The default is loopback. Run `node scripts/verify.mjs` for the codec, module, and local API checks.
+
+## Sharing on GitHub Pages
+
+Publish the static files using a project site. Relative assets and generated links preserve the site subpath. The default adapter uses the Node API locally and the configured Supabase project on Pages.
+
+Apply the migration in `supabase/migrations/` when deploying this client. It replaces anonymous table reads with an exact-ID RPC. New records are capped at 30 per hour across the project and 2,500 in total. Photos remain available to anyone with their public object URL. Bucket limits constrain each upload. The row trigger does not limit abandoned object uploads.
+
+An `id` query parameter takes precedence over `b`. Existing query links still open, and new versioned links preserve per-stem seeds, angle precision, and individual color names. If a photo cannot be shared, the studio asks before copying a fallback link without it. Draft text and composition stay in local storage and the photo blob stays in IndexedDB. Received bouquets use a separate session.

@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "compositing": "Tint grayscale petals, retain alpha, draw over base at (0,0).",
+  "plates": [
+    {
+      "id": "rose-classic-14953049",
+      "species": "rose-classic",
+      "width": 1303,
+      "height": 1440,
+      "base": "rose-classic-14953049-base.webp",
+      "petals": "rose-classic-14953049-petals.webp",
+      "sourceFile": "rose-classic-14953049.jpg",
+      "sourceWidth": 1668,
+      "sourceHeight": 2103,
+      "sourceCrop": [
+        86,
+        154,
+        1518,
+        1736
+      ],
+      "sourceSha256": "9f496996afc6f8d3399a5ad3bb778a71f0e7b7587317255fe9ba5e83de67ab5a",
+      "page": "https://commons.wikimedia.org/wiki/File:Rosa_alba_Regalis_001.JPG",
+      "license": "Public domain",
+      "review": "Muted blush under uneven warm paper. The left guard petals have a traced edge.",
+      "listedInSources": true
+    },
+    {
+      "id": "rose-classic-150889968",
+      "species": "rose-classic",
+      "width": 1102,
+      "height": 1440,
+      "base": "rose-classic-150889968-base.webp",
+      "petals": "rose-classic-150889968-petals.webp",
+      "sourceFile": "rose-classic-150889968.jpg",
+      "sourceWidth": 1176,
+      "sourceHeight": 1710,
+      "sourceCrop": [
+        0,
+        58,
+        1146,
+        1555
+      ],
+      "sourceSha256": "03e00a38053b002b411fe76c3614ba34359c83827c22cae06abc79ca73adef76",
+      "page": "https://commons.wikimedia.org/wiki/File:Rosa_alba_foliacea,_Les_Roses_III,_1824,_Redout%C3%A9.jpg",
+      "license": "Public domain",
+      "review": "Very low contrast at the upper and left petal rims. Fine sepals and the left leaf reach the scan edge.",
+      "listedInSources": false
+    },
+    {
+      "id": "rose-classic-76155808",
+      "species": "rose-classic",
+      "width": 1065,
+      "height": 1440,
+      "base": "rose-classic-76155808-base.webp",
+      "petals": "rose-classic-76155808-petals.webp",
+      "sourceFile": "rose-classic-76155808.png",
+      "sourceWidth": 1910,
+      "sourceHeight": 2500,
+      "sourceCrop": [
+        149,
+        122,
+        1737,
+        2269
+      ],
+      "sourceSha256": "8a9aa4fcef4d7cdd833df6e739e6e2686fecf968693aa73fdca159214068f03e",
+      "page": "https://commons.wikimedia.org/wiki/File:Henry_Joseph_Redout%C3%A9_-_Les_Roses-_Rosa_Damascena,_subalba_-_1965.291_-_Cleveland_Museum_of_Art.jpg",
+      "license": "CC0",
+      "review": "Three pale overlapping blooms share the paper tone, especially at upper right. Tint as a single cluster.",
+      "listedInSources": false
+    },
+    {
+      "id": "rose-garden-8670071",
+      "species": "rose-garden",
+      "width": 894,
+      "height": 1440,
+      "base": "rose-garden-8670071-base.webp",
+      "petals": "rose-garden-8670071-petals.webp",
+      "sourceFile": "rose-garden-8670071.jpg",
+      "sourceWidth": 1452,
+      "sourceHeight": 1997,
+      "sourceCrop": [
+        149,
+        133,
+        1206,
+        1835
+      ],
+      "sourceSha256": "47a310723db08706b3c60c4ddbf233c7300c562d60d4781e7b043bb4b1302698",
+      "page": "https://commons.wikimedia.org/wiki/File:Rosa_gallica_aurelianensis.jpg",
+      "license": "Public domain",
+      "review": "Clear pink edges. Side buds touch the main flower and the two stems cross below.",
+      "listedInSources": false
+    },
+    {
+      "id": "rose-garden-8672049",
+      "species": "rose-garden",
+      "width": 1036,
+      "height": 1440,
+      "base": "rose-garden-8672049-base.webp",
+      "petals": "rose-garden-8672049-petals.webp",
+      "sourceFile": "rose-garden-8672049.jpg",
+      "sourceWidth": 1457,
+      "sourceHeight": 2008,
+      "sourceCrop": [
+        80,
+        136,
+        1326,
+        1868
+      ],
+      "sourceSha256": "61bb83ed109b5eccef61024cbcb5fed7a9c4b2ed89f2a87de7feb28a578b7768",
+      "page": "https://commons.wikimedia.org/wiki/File:Redoute_-_Rosa_gallica_pontiana.jpg",
+      "license": "Public domain",
+      "review": "Strong petal contrast. Overlapping lower leaf fans form a dense, wide silhouette.",
+      "listedInSources": false
+    },
+    {
+      "id": "rose-garden-8676079",
+      "species": "rose-garden",
+      "width": 960,
+      "height": 1440,
+      "base": "rose-garden-8676079-base.webp",
+      "petals": "rose-garden-8676079-petals.webp",
+      "sourceFile": "rose-garden-8676079.jpg",
+      "sourceWidth": 1479,
+      "sourceHeight": 2118,
+      "sourceCrop": [
+        150,
+        114,
+        1357,
+        1924
+      ],
+      "sourceSha256": "b8fbb6383aff000d81dcf4874036b2af8b9b1e123eac99ac1d856dd6d498b2ba",
+      "page": "https://commons.wikimedia.org/wiki/File:Redoute_-_Rosa_gallica_regalis.jpg",
+      "license": "Public domain",
+      "review": "Dense overlapping foliage. A foreground bud and diagonal stem cross the lower-left petals.",
+      "listedInSources": false
+    },
+    {
+      "id": "tulip-21346661",
+      "species": "tulip",
+      "width": 814,
+      "height": 1440,
+      "base": "tulip-21346661-base.webp",
+      "petals": "tulip-21346661-petals.webp",
+      "sourceFile": "tulip-21346661.png",
+      "sourceWidth": 1692,
+      "sourceHeight": 2500,
+      "sourceCrop": [
+        320,
+        357,
+        1472,
+        2396
+      ],
+      "sourceSha256": "0f75614f5e82f8aaaee47433ab5afeecdf0bc0f775d9a2b0a4807d7dad9589f4",
+      "page": "https://commons.wikimedia.org/wiki/File:Tulipa_agenensis_in_Les_liliacees.jpg",
+      "license": "Public domain",
+      "review": "Two leaves pass behind the open flower. The reflexed petal meets the right blade.",
+      "listedInSources": false
+    },
+    {
+      "id": "tulip-21346664",
+      "species": "tulip",
+      "width": 855,
+      "height": 1440,
+      "base": "tulip-21346664-base.webp",
+      "petals": "tulip-21346664-petals.webp",
+      "sourceFile": "tulip-21346664.png",
+      "sourceWidth": 1695,
+      "sourceHeight": 2500,
+      "sourceCrop": [
+        439,
+        76,
+        1501,
+        1864
+      ],
+      "sourceSha256": "f855c911beb839934c572b50f1f46fd9139d23bb9e853c5f6e37624a1444eaec",
+      "page": "https://commons.wikimedia.org/wiki/File:Tulipa_sylvestris_in_Les_liliacees.jpg",
+      "license": "Public domain",
+      "review": "The yellow tips have little luminance contrast against the paper. Blue-channel separation protects them.",
+      "listedInSources": true
+    },
+    {
+      "id": "tulip-21346665",
+      "species": "tulip",
+      "width": 830,
+      "height": 1424,
+      "base": "tulip-21346665-base.webp",
+      "petals": "tulip-21346665-petals.webp",
+      "sourceFile": "tulip-21346665.png",
+      "sourceWidth": 1688,
+      "sourceHeight": 2500,
+      "sourceCrop": [
+        450,
+        168,
+        1280,
+        1592
+      ],
+      "sourceSha256": "1fed81fc90c71ef56ac5d99a09b633616bf85f5f02126e258311030e2c287857",
+      "page": "https://commons.wikimedia.org/wiki/File:Tulipa_suaveolens_in_Les_liliacees.jpg",
+      "license": "Public domain",
+      "review": "Isolated cup with good contrast. The lower leaves cross behind the stem.",
+      "listedInSources": false
+    }
+  ]
+}

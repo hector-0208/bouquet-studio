@@ -5,8 +5,9 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.PORT || 8175);
+const HOST = process.env.HOST || '127.0.0.1';
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)));
-const DATA_DIR = path.join(ROOT_DIR, 'data');
+const DATA_DIR = path.resolve(process.env.ATELIER_DATA_DIR || path.join(ROOT_DIR, 'data'));
 const BOUQUETS_DIR = path.join(DATA_DIR, 'bouquets');
 const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
 
@@ -16,6 +17,12 @@ const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
 const ID_REGEX = /^[A-Za-z0-9_-]{6,24}$/;
 const UPLOAD_FILENAME_REGEX = /^[A-Za-z0-9_-]{6,32}\.(jpg|jpeg|png|webp)$/i;
 const SAFE_UPLOAD_URL_REGEX = /^\/uploads\/([A-Za-z0-9_-]{6,32}\.(jpg|jpeg|png|webp))$/i;
+
+const STATIC_FILES = new Set([
+  'index.html', 'styles.css', 'app.js', 'flowers-svg.js', 'arranger.js',
+  'storage-backend.js', 'state.js', 'codec.js', 'scene.js', 'export.js',
+  'modal.js', 'draft-photo.js',
+]);
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -72,13 +79,14 @@ async function readJsonBody(req, maxBytes = MAX_JSON_BYTES) {
       totalBytes += chunk.length;
       if (totalBytes > maxBytes) {
         reject(Object.assign(new Error('Payload too large'), { statusCode: 413 }));
-        req.destroy();
+        chunks.length = 0;
         return;
       }
       chunks.push(chunk);
     });
 
     req.on('end', () => {
+      if (totalBytes > maxBytes) return;
       try {
         const raw = Buffer.concat(chunks).toString('utf8');
         const parsed = JSON.parse(raw || '{}');
@@ -94,21 +102,9 @@ async function readJsonBody(req, maxBytes = MAX_JSON_BYTES) {
   });
 }
 
-async function generateUniqueId() {
-  for (let attempt = 0; attempt < 8; attempt++) {
-    const candidate = crypto.randomBytes(6).toString('base64url').slice(0, 8);
-    if (!ID_REGEX.test(candidate)) continue;
-    try {
-      await fs.access(path.join(BOUQUETS_DIR, `${candidate}.json`));
-    } catch {
-      return candidate;
-    }
-  }
-  return crypto.randomBytes(8).toString('base64url').slice(0, 10);
-}
 
 function parseImageDataUrl(dataUrl) {
-  if (typeof dataUrl !== 'string') return null;
+  if (typeof dataUrl !== 'string') throw Object.assign(new Error('Invalid photo data'), { statusCode: 400 });
   const match = dataUrl.match(/^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=]+)$/i);
   if (!match) {
     throw Object.assign(new Error('Unsupported photo format'), { statusCode: 400 });
@@ -122,7 +118,53 @@ function parseImageDataUrl(dataUrl) {
   if (buffer.length === 0 || buffer.length > MAX_IMAGE_BYTES) {
     throw Object.assign(new Error('Photo exceeds size limit'), { statusCode: 413 });
   }
+  if (buffer.toString('base64').replace(/=+$/, '') !== match[2].replace(/=+$/, '')) {
+    throw Object.assign(new Error('Invalid photo encoding'), { statusCode: 400 });
+  }
+  const dimensions = imageDimensions(buffer, ext);
+  if (!dimensions || dimensions.some(size => size <= 0)) {
+    throw Object.assign(new Error('Invalid photo header'), { statusCode: 400 });
+  }
+  if (dimensions.some(size => size > 4096) || dimensions[0] * dimensions[1] > 12_000_000) {
+    throw Object.assign(new Error('Photo pixel dimensions exceed limit'), { statusCode: 413 });
+  }
   return { ext, buffer };
+}
+
+function imageDimensions(bytes, ext) {
+  if (ext === 'png' && bytes.length >= 33 && bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a' &&
+      bytes.readUInt32BE(8) === 13 && bytes.toString('ascii', 12, 16) === 'IHDR') {
+    return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+  }
+  if (ext === 'webp' && bytes.length >= 25 && bytes.toString('ascii', 0, 4) === 'RIFF' &&
+      bytes.toString('ascii', 8, 12) === 'WEBP' && bytes.readUInt32LE(4) + 8 === bytes.length) {
+    const chunk = bytes.toString('ascii', 12, 16);
+    const length = bytes.readUInt32LE(16);
+    if (length > bytes.length - 20) return null;
+    if (chunk === 'VP8X' && length >= 10) return [1 + bytes.readUIntLE(24, 3), 1 + bytes.readUIntLE(27, 3)];
+    if (chunk === 'VP8L' && length >= 5 && bytes[20] === 0x2f) {
+      const bits = bytes.readUInt32LE(21);
+      return [(bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1];
+    }
+    if (chunk === 'VP8 ' && length >= 10 && bytes.subarray(23, 26).toString('hex') === '9d012a') {
+      return [bytes.readUInt16LE(26) & 0x3fff, bytes.readUInt16LE(28) & 0x3fff];
+    }
+  }
+  if (ext === 'jpg' && bytes[0] === 0xff && bytes[1] === 0xd8) {
+    let offset = 2;
+    while (offset + 3 < bytes.length && bytes[offset++] === 0xff) {
+      while (bytes[offset] === 0xff) offset++;
+      const marker = bytes[offset++];
+      if (offset + 2 > bytes.length || marker === 0xda || marker === 0xd9) break;
+      const size = bytes.readUInt16BE(offset);
+      if (size < 2 || offset + size > bytes.length) break;
+      if (size >= 8 && marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+        return [bytes.readUInt16BE(offset + 5), bytes.readUInt16BE(offset + 3)];
+      }
+      offset += size;
+    }
+  }
+  return null;
 }
 
 function sanitizeBouquetState(rawState) {
@@ -136,6 +178,20 @@ function sanitizeBouquetState(rawState) {
   return cloned;
 }
 
+async function writeExclusive(filename, data) {
+  const file = await fs.open(filename, 'wx');
+  try {
+    try {
+      await file.writeFile(data);
+    } finally {
+      await file.close();
+    }
+  } catch (error) {
+    await fs.unlink(filename);
+    throw error;
+  }
+}
+
 async function handleCreateBouquet(req, res) {
   let body;
   try {
@@ -144,6 +200,9 @@ async function handleCreateBouquet(req, res) {
     return sendJson(res, err.statusCode || 400, { error: err.message });
   }
 
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return sendJson(res, 400, { error: 'Expected a JSON object' });
+  }
   const rawState = body.state || body.bouquet || null;
   let cleanState;
   try {
@@ -152,10 +211,11 @@ async function handleCreateBouquet(req, res) {
     return sendJson(res, err.statusCode || 400, { error: err.message });
   }
 
-  const id = await generateUniqueId();
+  const id = crypto.randomBytes(12).toString('base64url');
   let photoUrl = null;
+  let createdUpload = null;
 
-  if (body.photoDataUrl) {
+  if (body.photoDataUrl != null) {
     let decoded;
     try {
       decoded = parseImageDataUrl(body.photoDataUrl);
@@ -163,7 +223,9 @@ async function handleCreateBouquet(req, res) {
       return sendJson(res, err.statusCode || 400, { error: err.message });
     }
     const filename = `${id}.${decoded.ext}`;
-    await fs.writeFile(path.join(UPLOADS_DIR, filename), decoded.buffer);
+    const uploadPath = path.join(UPLOADS_DIR, filename);
+    await writeExclusive(uploadPath, decoded.buffer);
+    createdUpload = uploadPath;
     photoUrl = `/uploads/${filename}`;
   } else if (typeof body.photoUrl === 'string' && SAFE_UPLOAD_URL_REGEX.test(body.photoUrl)) {
     const existingMatch = body.photoUrl.match(SAFE_UPLOAD_URL_REGEX);
@@ -189,11 +251,12 @@ async function handleCreateBouquet(req, res) {
     state: cleanState,
   };
 
-  await fs.writeFile(
-    path.join(BOUQUETS_DIR, `${id}.json`),
-    JSON.stringify(record, null, 2),
-    'utf8'
-  );
+  try {
+    await writeExclusive(path.join(BOUQUETS_DIR, id + '.json'), JSON.stringify(record));
+  } catch (error) {
+    if (createdUpload) await fs.unlink(createdUpload);
+    throw error;
+  }
 
   return sendJson(res, 201, {
     id,
@@ -242,26 +305,9 @@ async function handleGetUpload(res, rawFilename) {
 }
 
 async function handleStaticFile(req, res, pathname) {
-  const normalizedRel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
-  if (!normalizedRel) {
-    return sendText(res, 404, 'Not found');
-  }
-
-  // Block hidden dotfiles (.git, .env, .agents) and direct raw access to data/ or server.mjs
-  const firstSegment = normalizedRel.split('/')[0];
-  if (
-    normalizedRel.startsWith('.') ||
-    firstSegment === 'data' ||
-    firstSegment.startsWith('.') ||
-    normalizedRel === 'server.mjs'
-  ) {
-    return sendText(res, 403, 'Forbidden');
-  }
-
-  const resolvedPath = path.resolve(ROOT_DIR, normalizedRel);
-  if (!resolvedPath.startsWith(ROOT_DIR + path.sep) && resolvedPath !== ROOT_DIR) {
-    return sendText(res, 403, 'Forbidden');
-  }
+  const name = pathname === '/' ? 'index.html' : pathname.slice(1);
+  if (!STATIC_FILES.has(name)) return sendText(res, 404, 'Not found');
+  const resolvedPath = path.join(ROOT_DIR, name);
 
   try {
     const stat = await fs.stat(resolvedPath);
@@ -289,7 +335,12 @@ await ensureDataDirectories();
 const server = http.createServer(async (req, res) => {
   try {
     const reqUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
-    const pathname = decodeURIComponent(reqUrl.pathname);
+    let pathname;
+    try {
+      pathname = decodeURIComponent(reqUrl.pathname);
+    } catch {
+      return sendText(res, 400, 'Invalid path');
+    }
 
     if (req.method === 'POST' && pathname === '/api/bouquets') {
       return await handleCreateBouquet(req, res);
@@ -319,6 +370,7 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`Atelier Flora studio & keepsake backend listening on http://localhost:${PORT}/`);
+server.listen(PORT, HOST, () => {
+  const address = server.address();
+  console.log('Atelier Flora listening on ' + address.address + ':' + address.port);
 });

@@ -49,6 +49,7 @@ export function detectBackendMode() {
   const cfg = getConfig();
   if (cfg.preferredMode === 'urlFallback') return 'urlFallback';
   if (cfg.preferredMode === 'localApi' && isLocalHttpOrigin()) return 'localApi';
+  if (isLocalHttpOrigin() && cfg.preferredMode === 'auto') return 'localApi';
   if (cfg.supabaseUrl && cfg.supabaseAnonKey && cfg.preferredMode !== 'localApi') {
     return 'supabase';
   }
@@ -60,13 +61,43 @@ export function detectBackendMode() {
 
 function generateClientId() {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
-  const bytes = new Uint8Array(8);
-  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
-    crypto.getRandomValues(bytes);
-  } else {
-    for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, byte => alphabet[byte & 63]).join('');
+}
+
+const PHOTO_KEY = /^[A-Za-z0-9_-]{6,32}\.(?:jpe?g|png|webp)$/i;
+
+export function validatePhotoUrl(value, page = globalThis.location?.href, cfg = getConfig()) {
+  if (typeof value !== 'string' || !value || !page) return null;
+  try {
+    const url = new URL(value, page);
+    const pageOrigin = new URL(page).origin;
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) return null;
+    if (url.origin === pageOrigin && url.pathname.startsWith('/uploads/') && PHOTO_KEY.test(url.pathname.slice(9))) {
+      return url.pathname;
+    }
+    const endpoint = new URL(cfg.supabaseUrl);
+    const prefix = '/storage/v1/object/public/' + cfg.supabaseBucket + '/';
+    if (url.origin === endpoint.origin && url.pathname.startsWith(prefix) && PHOTO_KEY.test(url.pathname.slice(prefix.length))) {
+      return url.href;
+    }
+  } catch {
+    return null;
   }
-  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+  return null;
+}
+
+async function fetchJson(url, options, { missing = false } = {}) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10_000);
+  try {
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    if (missing && response.status === 404) return null;
+    if (!response.ok) throw new Error('Storage returned HTTP ' + response.status);
+    return await response.json();
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 function dataUrlToBlob(dataUrl) {
@@ -94,13 +125,15 @@ function stripTransientPhotoData(state) {
     : JSON.parse(JSON.stringify(state));
   if (clean && clean.polaroid && typeof clean.polaroid === 'object') {
     delete clean.polaroid.photoDataUrl;
+    delete clean.polaroid.photoKey;
+    delete clean.polaroid.photoRejected;
   }
   return clean;
 }
 
 async function saveViaLocalApi(cfg, { state, photoDataUrl, photoUrl }) {
   const endpoint = `${cfg.localApiPrefix}/api/bouquets`;
-  const response = await fetch(endpoint, {
+  const data = await fetchJson(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -110,15 +143,6 @@ async function saveViaLocalApi(cfg, { state, photoDataUrl, photoUrl }) {
     }),
   });
 
-  if (!response.ok) {
-    const errText = await response.text().catch(() => '');
-    const err = new Error(errText || `Backend responded with HTTP ${response.status}`);
-    err.code = response.status === 404 || response.status === 405 ? 'NO_BACKEND' : 'HTTP_ERROR';
-    err.status = response.status;
-    throw err;
-  }
-
-  const data = await response.json();
   return {
     id: data.id,
     photoUrl: data.photoUrl || null,
@@ -129,17 +153,13 @@ async function saveViaLocalApi(cfg, { state, photoDataUrl, photoUrl }) {
 
 async function loadViaLocalApi(cfg, id) {
   const endpoint = `${cfg.localApiPrefix}/api/bouquets/${encodeURIComponent(id)}`;
-  const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
-  if (response.status === 404) return null;
-  if (!response.ok) {
-    throw new Error(`Failed to fetch bouquet (${response.status})`);
-  }
-  const data = await response.json();
+  const data = await fetchJson(endpoint, { headers: { Accept: 'application/json' } }, { missing: true });
   if (!data || !data.state) return null;
   return {
     id: data.id || id,
     state: data.state,
-    photoUrl: data.photoUrl || (data.state.polaroid && data.state.polaroid.photoUrl) || null,
+    photoUrl: validatePhotoUrl(data.photoUrl || data.state.polaroid?.photoUrl),
+    photoRejected: Boolean(data.photoUrl || data.state.polaroid?.photoUrl),
     createdAt: data.createdAt || null,
   };
 }
@@ -147,7 +167,9 @@ async function loadViaLocalApi(cfg, id) {
 async function saveViaSupabase(cfg, { state, photoDataUrl, photoUrl }) {
   const baseUrl = cfg.supabaseUrl.replace(/\/+$/, '');
   const id = generateClientId();
-  let resolvedPhotoUrl = photoUrl || null;
+  let resolvedPhotoUrl = validatePhotoUrl(photoUrl);
+  if (resolvedPhotoUrl?.startsWith('/')) resolvedPhotoUrl = null;
+  if (photoUrl && !photoDataUrl && !resolvedPhotoUrl) throw new Error('Photo is unavailable from this backend');
 
   if (photoDataUrl) {
     const { blob, mime, ext } = dataUrlToBlob(photoDataUrl);
@@ -158,10 +180,10 @@ async function saveViaSupabase(cfg, { state, photoDataUrl, photoUrl }) {
         method: 'POST',
         headers: {
           apikey: cfg.supabaseAnonKey,
-          Authorization: `Bearer ${cfg.supabaseAnonKey}`,
           'Content-Type': mime,
         },
         body: blob,
+        signal: AbortSignal.timeout(10_000),
       }
     );
     if (!uploadRes.ok) {
@@ -179,10 +201,10 @@ async function saveViaSupabase(cfg, { state, photoDataUrl, photoUrl }) {
     method: 'POST',
     headers: {
       apikey: cfg.supabaseAnonKey,
-      Authorization: `Bearer ${cfg.supabaseAnonKey}`,
       'Content-Type': 'application/json',
-      Prefer: 'return=representation',
+      Prefer: 'return=minimal',
     },
+    signal: AbortSignal.timeout(10_000),
     body: JSON.stringify({
       id,
       state: cleanState,
@@ -204,24 +226,18 @@ async function saveViaSupabase(cfg, { state, photoDataUrl, photoUrl }) {
 
 async function loadViaSupabase(cfg, id) {
   const baseUrl = cfg.supabaseUrl.replace(/\/+$/, '');
-  const endpoint = `${baseUrl}/rest/v1/${cfg.supabaseTable}?id=eq.${encodeURIComponent(id)}&select=id,state,photo_url,created_at`;
-  const res = await fetch(endpoint, {
-    headers: {
-      apikey: cfg.supabaseAnonKey,
-      Authorization: `Bearer ${cfg.supabaseAnonKey}`,
-      Accept: 'application/json',
-    },
+  const rows = await fetchJson(baseUrl + '/rest/v1/rpc/get_bouquet', {
+    method: 'POST',
+    headers: { apikey: cfg.supabaseAnonKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_id: id }),
   });
-  if (!res.ok) {
-    throw new Error(`Supabase fetch failed (${res.status})`);
-  }
-  const rows = await res.json();
   if (!Array.isArray(rows) || rows.length === 0) return null;
   const row = rows[0];
   return {
     id: row.id || id,
     state: row.state,
-    photoUrl: row.photo_url || (row.state?.polaroid?.photoUrl) || null,
+    photoUrl: validatePhotoUrl(row.photo_url || row.state?.polaroid?.photoUrl),
+    photoRejected: Boolean(row.photo_url || row.state?.polaroid?.photoUrl),
     createdAt: row.created_at || null,
   };
 }
@@ -238,7 +254,10 @@ export async function saveBouquetToBackend(payload) {
     return saveViaSupabase(cfg, payload);
   }
   if (mode === 'localApi') {
-    return saveViaLocalApi(cfg, payload);
+    return saveViaLocalApi(cfg, payload).then(saved => {
+      if ((payload.photoUrl || payload.photoDataUrl) && !saved.photoUrl) throw new Error('Photo is unavailable from this backend');
+      return saved;
+    });
   }
 
   const err = new Error('Persistent backend unavailable on static host');
@@ -260,10 +279,5 @@ export async function loadBouquetFromBackend(id) {
   if (mode === 'localApi') {
     return loadViaLocalApi(cfg, id);
   }
-  // Even on non-local custom origins running server.mjs behind a reverse proxy, try same-origin API cleanly
-  try {
-    return await loadViaLocalApi(cfg, id);
-  } catch {
-    return null;
-  }
+  return null;
 }
