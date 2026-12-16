@@ -4,13 +4,14 @@ A lightweight, tactile single-page botanical bouquet composer built with zero-bl
 
 ## Features
 
-- **Specimen Drawer & Unified Color System:** Compose arrangements up to 15 stems from multi-layered botanical SVG illustrations:
+- **Specimen Drawer & Unified Color System:** Compose arrangements up to 15 stems from curated botanical plates and layered SVG illustrations:
   - **Garden & Classic Rose** (*Rosa gallica · alba*) — Classic high-centered and open Garden Cup forms in Crimson, Alabaster White, Blush Pink, Dusty Rose, Peach Champagne, and Buttercream
-  - **Dutch Tulip** (*Tulipa gesneriana*) — Arching bloom in Soft Coral, Butter Yellow, Plum, Petal Pink, Ivory White, and Lavender
+  - **Dutch Tulip** (*Tulipa*, three views) — Arching bloom in Soft Coral, Butter Yellow, Plum, Petal Pink, Ivory White, and Lavender
   - **Baby's Breath** (*Gypsophila paniculata*) — Delicate 5-petaled cloud filler
   - **Silver Dollar Eucalyptus** (*Eucalyptus cinerea*) — Base greenery
-- **Custom Color Creator:** Pick any custom hex color for Roses or Tulips (with optional color name); `generateBotanicalPalette()` automatically derives a shaded 6-tone botanical palette, persists saved swatches in `localStorage`, and encodes custom hexes directly in shareable `?b=...` URLs.
-- **Organic Radial Arrangement & Depth:** Stems fan around a shared tie-point (`transform-origin: 50% 88%`) with layered soft contact shadows, subtle SVG paper-tooth edge texture, direct click/drag-to-fan tilting, and z-layer reordering.
+- **Custom Color Creator:** Presets and saved hex colors tint the normalized petal engraving through a three-stop OKLab ramp, with parchment shadows for pale flowers. The original foliage retains its color.
+- **Organic Radial Arrangement & Depth:** Each stem seed selects a view. Rotation, scale and mirroring preserve the binding at the ribbon. The same canvas painter handles the interactive stage, print and PNG.
+- **Plate Credits:** Open the editor or Keepsake credits for all nine sources. Printed recipes credit only the artists whose plates were used.
 - **Arranged Stems Manager & In-Place Editing:** Reorder stem depth (`Front`/`Back`) with deterministic `layerOrder`, or adjust angle, horizontal mirror flip, scale, rose shape, and color on any placed stem.
 - **Stationery Background Mats & Multi-Layered Wraps:** Choose Cotton, Blush, Sage, Slate, Parchment, Subtle Gingham, or a `+ Custom Mat` color paired with 8 wrapping paper styles (Kraft, Pressed Linen, Sage Gingham, Blush Polka Dot, Vintage Newsprint, French Pinstripe, Charcoal Tissue, or Bare Stems) and 6 hand-tied ribbons.
 - **3D Flippable Polaroid Card, Wax Seals & Photo Memory:** Upload and auto-compress a photo right in the browser, customize caption & archival date stamp, stamp a hand-poured SVG Wax Seal (Crimson Wax, Antique Gold, Sage Wax, Rose Quartz, Dusty Navy), pull the card out over the bouquet, and flip it in 3D between the Polaroid front and the stationery note back.
@@ -19,13 +20,15 @@ A lightweight, tactile single-page botanical bouquet composer built with zero-bl
 
 ## Project Structure
 
-- `index.html` — Semantic workbench, two-stage 3D Polaroid modal, SVG paper filters, and print sheet container
+- `index.html` — Semantic workbench, two-stage 3D Polaroid modal, SVG paper grain, and print sheet container
 - `styles.css` — Cotton-paper tokens, 3D card perspective flip styles, Keepsake Mode, and responsive mobile portrait styles
 - `flowers-svg.js` — Dedicated botanical SVG artwork and `generateBotanicalPalette()` HSL shade engine
 - `arranger.js` — Radial stem distribution, 3-layer patterned wrapping cones, hand-tied ribbons, stationery themes, and SVG wax seals
 - `app.js` — Workbench interactions, print, and recipient routing
 - `state.js`, `codec.js`, `draft-photo.js` — Draft and recipient normalization, versioned and legacy links, and IndexedDB photo storage
-- `scene.js`, `export.js`, `modal.js` — Standalone SVG composition, PNG export, and native Polaroid dialog
+- `plates.js` and `assets/plates/manifest.json` — View selection, plate registration, tinting and bounded canvas reuse
+- `scripts/build_plates.py` — Rebuild the WebP pairs, measured tone curves, manifest and credits from local profiled scans using Pillow, NumPy and SciPy
+- `scene.js`, `export.js`, `modal.js` — Shared artwork composition, PNG export and native Polaroid and credits dialogs
 - `storage-backend.js` — Pluggable keepsake storage adapter with local API, Supabase, and static query links
 - `server.mjs` — Zero-dependency Node HTTP server serving the app and `/api/bouquets` + `/uploads/` photo storage
 
@@ -37,7 +40,7 @@ Start the built-in Node server (serves the studio UI plus photo upload & short `
 node server.mjs
 ```
 
-Open `http://127.0.0.1:8175/`. Use `PORT` to change the port and `HOST` to bind to a different interface. The default is loopback. Run `node scripts/verify.mjs` for the codec, module, and local API checks.
+Open `http://127.0.0.1:8175/`. Use `PORT` to change the port and `HOST` to bind to a different interface. The default is loopback. Run `node scripts/verify.mjs` for the plate, layout, codec, module and local API checks.
 
 ## Sharing on GitHub Pages
 

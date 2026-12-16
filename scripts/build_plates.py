@@ -26,6 +26,26 @@ OUTPUT = ASSETS / "plates"
 MAX_EDGE = 1440
 SCALE = 4
 
+# Anchor and flower center in pixels on the registered, cropped WebPs.
+# Record dates for modern reproductions are explicitly distinguished.
+REDOUTE = "Pierre-Joseph Redouté"
+REGISTRATION = {
+    14953049: ((665, 1286), (589, 297), "Rosa alba Regalis", REDOUTE, "Rosa alba Regalis", "2010 photograph by Georges Jansoone"),
+    150889968: ((598, 1320), (574, 382), "Rosa alba foliacea", REDOUTE, "Les Roses III", "1824"),
+    76155808: ((583, 1286), (597, 361), "Rosa damascena subalba", "Henry Joseph Redouté", "Les Roses", "1817"),
+    8670071: ((434, 1320), (522, 378), "Rosa gallica aurelianensis", REDOUTE + ", Eustache-Hyacinthe Langlois", "Les Roses", "1824"),
+    8672049: ((597, 1286), (547, 360), "Rosa gallica pontiana", REDOUTE, "Les Roses", "1824"),
+    8676079: ((519, 1286), (451, 374), "Rosa gallica regalis", REDOUTE, "Les Roses", "1824"),
+    21346661: ((324, 1286), (376, 381), "Tulipa agenensis", REDOUTE, "Les Liliacées", "1802–1816"),
+    21346664: ((285, 1286), (406, 178), "Tulipa sylvestris", REDOUTE, "Les Liliacées", "1802–1816"),
+    21346665: ((487, 1270), (552, 193), "Tulipa suaveolens", REDOUTE, "Les Liliacées", "1802–1816"),
+}
+ACTIVE_VIEWS = {
+    "classicRose": ["rose-classic-14953049", "rose-garden-8672049"],
+    "gardenRose": ["rose-garden-8670071", "rose-garden-8676079"],
+    "tulip": ["tulip-21346665", "tulip-21346664", "tulip-21346661"],
+}
+
 # These curves follow the actual lobes of the near-paper-white flowers. Keep the
 # interior opaque even where the lightest engraved detail is indistinguishable.
 WHITE_ROSE = [
@@ -261,8 +281,20 @@ def export_plate(path, source, destination):
             check.load()
             if check.mode != "RGBA" or check.size != base.size or check.getextrema()[3] != (0, 255):
                 raise ValueError(f"Invalid exported layer {filename}")
+            if name == "petals":
+                # Measure the encoded mask, ignoring the transparent matte and fringe.
+                pixels = np.asarray(check)
+                values = pixels[:, :, 0][pixels[:, :, 3] > 240]
+                tones = np.percentile(values, [1, 5, 15, 30, 50, 70, 85, 95, 99]).tolist()
+                if any(a >= b for a, b in zip(tones, tones[1:])):
+                    raise ValueError(f"Insufficient petal contrast for {filename}")
         files[name] = filename
+    anchor, flower, botanical, artist, work, year = REGISTRATION[plate_id]
+    if base.getpixel(anchor)[3] < 200:
+        raise ValueError(f"Binding point outside stem for {path.name}")
     return dict(id=path.stem, species=source["species"], width=base.width, height=base.height,
+                anchor=dict(x=anchor[0], y=anchor[1]), bloom=dict(x=flower[0], y=flower[1]),
+                botanical=botanical, artist=artist, work=work, year=year, luminance=tones,
                 **files, sourceFile=path.name, sourceWidth=source["width"], sourceHeight=source["height"],
                 sourceCrop=crop, sourceSha256=source["sha256"], page=source["page"],
                 license=source["license"], review=profile["note"])
@@ -314,9 +346,15 @@ def main():
             ])
             print(f"{path.name} -> {plate['width']} x {plate['height']}", flush=True)
         print(f"{sum(p['listedInSources'] for p in plates)} of {len(plates)} scans match sources.txt")
+        staged = {re.sub(r"^\d+px-", "", p.name) for p in INPUT.iterdir() if p.is_file()}
         for page in sorted(listed):
-            print(f"No corresponding scan for {page}")
-        manifest = dict(version=1, compositing="Tint grayscale petals, retain alpha, draw over base at (0,0).",
+            status = "Staged without a tracing profile" if page.split("File:")[-1] in staged else "No corresponding scan"
+            print(f"{status}: {page}")
+        missing = {view for views in ACTIVE_VIEWS.values() for view in views} - {p["id"] for p in plates}
+        if missing:
+            raise ValueError(f"Missing active views: {sorted(missing)}")
+        manifest = dict(version=2, activeViews=ACTIVE_VIEWS,
+                        compositing="Tint grayscale petals, retain alpha, draw over base at (0,0).",
                         plates=plates)
         (destination / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         (destination / "CREDITS.md").write_text("\n".join(credits), encoding="utf-8")

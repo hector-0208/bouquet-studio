@@ -295,6 +295,8 @@ textarea:focus-visible,
   flex-shrink: 0;
 }
 
+.specimen-thumb canvas { width: 54px; height: 60px; }
+
 .specimen-thumb svg {
   width: 74px;
   height: 142px;
@@ -972,95 +974,77 @@ textarea:focus-visible,
   position: relative;
   width: min(100%, 468px);
   aspect-ratio: 440 / 540;
-  max-height: 100%;
   user-select: none;
 }
 
-/* Bouquet Layers */
-.bouquet-layer {
-  position: absolute;
-  inset: 0;
-}
-
-.bouquet-wrap-back {
-  z-index: 2;
-  pointer-events: none;
-  filter: drop-shadow(0 8px 14px rgba(31, 36, 31, 0.1));
-}
-
-.bouquet-stems {
-  z-index: 10;
-  pointer-events: none;
-}
-
-.bouquet-wrap-front {
-  z-index: 60;
-  pointer-events: none;
-  filter: drop-shadow(0 6px 10px rgba(31, 36, 31, 0.14));
-}
-
-.bouquet-ribbon {
-  z-index: 62;
-  pointer-events: none;
-  filter: drop-shadow(0 3px 5px rgba(31, 36, 31, 0.16));
-}
-
-.wrap-svg {
-  width: 100%;
-  height: 100%;
+#bouquet-artwork {
   display: block;
-}
-
-.bouquet-stage .wrap-svg,
-.bouquet-stage .botanical-svg {
-  filter: url(#paper-tooth);
-}
-
-/* Individual Stem Slot (100% opaque, layered shadows, clean glow when selected) */
-.stem-slot {
-  position: absolute;
-  touch-action: pan-y;
-  left: 22.727%;
-  top: 7.407%;
-  width: 54.545%;
-  height: 85.185%;
-  transform-origin: 50% 88%;
-  pointer-events: none;
-  opacity: 1;
-  filter: drop-shadow(0 var(--shadow-y, 4px) var(--shadow-blur, 6px) rgba(31, 36, 31, var(--shadow-alpha, 0.13)));
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
-}
-
-.stem-slot.is-dragging {
-  transition: none;
-}
-
-.stem-slot svg {
   width: 100%;
-  height: 100%;
-  display: block;
-  overflow: visible;
-}
-
-.stem-slot svg path,
-.stem-slot svg g {
-  pointer-events: visiblePainted;
+  height: auto;
   touch-action: pan-y;
-  cursor: grab;
 }
 
-.stem-slot.is-dragging svg path,
-.stem-slot.is-dragging svg g {
-  cursor: grabbing;
+body:not(.is-keepsake-mode) #bouquet-artwork { cursor: grab; }
+body:not(.is-keepsake-mode) #bouquet-artwork.is-dragging { cursor: grabbing; }
+
+/* Native keyboard controls highlight their corresponding painted stem on focus. */
+.stem-controls {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
-/* Clean subtle selection outline (no stray target pin, never exported) */
-.stem-slot.is-selected {
-  filter:
-    drop-shadow(0 0 2px rgba(246, 243, 236, 0.92))
-    drop-shadow(0 0 6px rgba(184, 93, 67, 0.65))
-    drop-shadow(0 var(--shadow-y, 4px) var(--shadow-blur, 6px) rgba(31, 36, 31, var(--shadow-alpha, 0.14)));
+.plate-credits, .plate-close {
+  background: transparent;
+  color: var(--mat-ink-muted, var(--ink-muted));
+  font: 400 0.83rem var(--font-sans);
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--mat-border, var(--border-hairline));
+  padding: 10px 0;
+  cursor: pointer;
 }
+
+.plate-credits:hover, .plate-close:hover { text-decoration-color: currentColor; }
+.tray-section .plate-credits { display: block; margin: 4px 0 -6px auto; }
+.keepsake-actions .plate-credits { flex-basis: 100%; padding: 4px; }
+
+#plate-dialog {
+  background: var(--bg-paper);
+  color: var(--ink-primary);
+  width: min(92vw, 35rem);
+  max-height: 86dvh;
+  padding: 0 1.6rem 1.2rem;
+  border: 1px solid var(--border-hairline);
+  overscroll-behavior: contain;
+}
+
+#plate-dialog::backdrop { background: rgb(31 36 31 / 52%); }
+#plate-dialog header {
+  position: sticky;
+  top: 0;
+  background: var(--bg-paper);
+  padding: 1.2rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#plate-heading { font: 500 2.25rem var(--font-serif); margin: 0; }
+#plate-list { list-style: none; margin: 0; padding: 0; }
+#plate-list li {
+  padding: 0.88rem 0;
+  border-top: 1px solid var(--border-hairline);
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+}
+
+#plate-list em { display: block; color: var(--ink-primary); font: italic 600 1.35rem var(--font-serif); }
+#plate-list a { color: var(--stem-green); text-underline-offset: 3px; }
 
 /* Empty Stage State */
 .empty-stage-state {
@@ -1925,11 +1909,28 @@ body.is-keepsake-mode .canvas-pane.is-dark-mat .keepsake-actions .action-btn--pr
     color: var(--ink-muted);
   }
 
+  #plate-dialog, #plate-dialog::backdrop { display: none; }
+  #print-colophon {
+    font: italic 10pt var(--font-serif);
+    color: var(--ink-muted);
+    white-space: nowrap;
+    margin-top: 1.2rem;
+    text-align: center;
+    break-before: avoid;
+    clear: both;
+    padding-top: 12px;
+  }
+  .recipe-list { columns: 2; padding: 0; list-style: none; }
+  .recipe-item { break-inside: avoid; }
+  .recipe-item-latin { margin: 0 0.5em; font-family: var(--font-serif); }
   .print-bouquet-clone {
-    width: 380px;
+    display: block;
+    width: min(100%, 320px);
+    height: auto;
     margin: 0 auto 20px;
   }
 
+  .print-details > p { margin-top: 0; }
   .print-details {
     border-top: 1px solid var(--border-hairline);
     padding-top: 16px;
@@ -1938,7 +1939,7 @@ body.is-keepsake-mode .canvas-pane.is-dark-mat .keepsake-actions .action-btn--pr
 }
 
 /* Responsive Tablet & Mobile */
-@media (max-width: 980px) {
+@media screen and (max-width: 980px) {
   .workbench {
     grid-template-columns: 1fr;
   }
@@ -1960,7 +1961,7 @@ body.is-keepsake-mode .canvas-pane.is-dark-mat .keepsake-actions .action-btn--pr
   }
 }
 
-@media (max-width: 600px) {
+@media screen and (max-width: 600px) {
   .studio-header {
     padding: 12px 16px;
     flex-direction: column;
@@ -1977,7 +1978,7 @@ body.is-keepsake-mode .canvas-pane.is-dark-mat .keepsake-actions .action-btn--pr
   }
 }
 
-@media (max-width: 640px) {
+@media screen and (max-width: 640px) {
   html,
   body {
     overflow-x: hidden;
@@ -2138,6 +2139,7 @@ body.is-keepsake-mode .canvas-pane.is-dark-mat .keepsake-actions .action-btn--pr
 
 @media print {
   .print-polaroid {
+    float: right;
     display: inline-grid;
     gap: 4px;
     margin: 14px 0 0;

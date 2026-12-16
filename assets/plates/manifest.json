@@ -1,5 +1,20 @@
 {
-  "version": 1,
+  "version": 2,
+  "activeViews": {
+    "classicRose": [
+      "rose-classic-14953049",
+      "rose-garden-8672049"
+    ],
+    "gardenRose": [
+      "rose-garden-8670071",
+      "rose-garden-8676079"
+    ],
+    "tulip": [
+      "tulip-21346665",
+      "tulip-21346664",
+      "tulip-21346661"
+    ]
+  },
   "compositing": "Tint grayscale petals, retain alpha, draw over base at (0,0).",
   "plates": [
     {
@@ -7,6 +22,29 @@
       "species": "rose-classic",
       "width": 1303,
       "height": 1440,
+      "anchor": {
+        "x": 665,
+        "y": 1286
+      },
+      "bloom": {
+        "x": 589,
+        "y": 297
+      },
+      "botanical": "Rosa alba Regalis",
+      "artist": "Pierre-Joseph Redouté",
+      "work": "Rosa alba Regalis",
+      "year": "2010 photograph by Georges Jansoone",
+      "luminance": [
+        43.0,
+        92.0,
+        146.0,
+        170.0,
+        191.0,
+        208.0,
+        222.0,
+        235.0,
+        247.0
+      ],
       "base": "rose-classic-14953049-base.webp",
       "petals": "rose-classic-14953049-petals.webp",
       "sourceFile": "rose-classic-14953049.jpg",
@@ -29,6 +67,29 @@
       "species": "rose-classic",
       "width": 1102,
       "height": 1440,
+      "anchor": {
+        "x": 598,
+        "y": 1320
+      },
+      "bloom": {
+        "x": 574,
+        "y": 382
+      },
+      "botanical": "Rosa alba foliacea",
+      "artist": "Pierre-Joseph Redouté",
+      "work": "Les Roses III",
+      "year": "1824",
+      "luminance": [
+        48.0,
+        108.0,
+        154.0,
+        190.0,
+        215.0,
+        227.0,
+        233.0,
+        240.0,
+        247.0
+      ],
       "base": "rose-classic-150889968-base.webp",
       "petals": "rose-classic-150889968-petals.webp",
       "sourceFile": "rose-classic-150889968.jpg",
@@ -51,6 +112,29 @@
       "species": "rose-classic",
       "width": 1065,
       "height": 1440,
+      "anchor": {
+        "x": 583,
+        "y": 1286
+      },
+      "bloom": {
+        "x": 597,
+        "y": 361
+      },
+      "botanical": "Rosa damascena subalba",
+      "artist": "Henry Joseph Redouté",
+      "work": "Les Roses",
+      "year": "1817",
+      "luminance": [
+        48.0,
+        144.0,
+        189.0,
+        207.0,
+        220.0,
+        228.0,
+        233.0,
+        240.0,
+        248.0
+      ],
       "base": "rose-classic-76155808-base.webp",
       "petals": "rose-classic-76155808-petals.webp",
       "sourceFile": "rose-classic-76155808.png",
@@ -73,6 +157,29 @@
       "species": "rose-garden",
       "width": 894,
       "height": 1440,
+      "anchor": {
+        "x": 434,
+        "y": 1320
+      },
+      "bloom": {
+        "x": 522,
+        "y": 378
+      },
+      "botanical": "Rosa gallica aurelianensis",
+      "artist": "Pierre-Joseph Redouté, Eustache-Hyacinthe Langlois",
+      "work": "Les Roses",
+      "year": "1824",
+      "luminance": [
+        40.0,
+        55.0,
+        70.0,
+        88.0,
+        123.0,
+        170.0,
+        203.0,
+        228.0,
+        247.0
+      ],
       "base": "rose-garden-8670071-base.webp",
       "petals": "rose-garden-8670071-petals.webp",
       "sourceFile": "rose-garden-8670071.jpg",
@@ -95,6 +202,29 @@
       "species": "rose-garden",
       "width": 1036,
       "height": 1440,
+      "anchor": {
+        "x": 597,
+        "y": 1286
+      },
+      "bloom": {
+        "x": 547,
+        "y": 360
+      },
+      "botanical": "Rosa gallica pontiana",
+      "artist": "Pierre-Joseph Redouté",
+      "work": "Les Roses",
+      "year": "1824",
+      "luminance": [
+        41.0,
+        57.0,
+        77.0,
+        92.0,
+        114.0,
+        148.0,
+        184.0,
+        217.0,
+        242.0
+      ],
       "base": "rose-garden-8672049-base.webp",
       "petals": "rose-garden-8672049-petals.webp",
       "sourceFile": "rose-garden-8672049.jpg",
@@ -117,6 +247,29 @@
       "species": "rose-garden",
       "width": 960,
       "height": 1440,
+      "anchor": {
+        "x": 519,
+        "y": 1286
+      },
+      "bloom": {
+        "x": 451,
+        "y": 374
+      },
+      "botanical": "Rosa gallica regalis",
+      "artist": "Pierre-Joseph Redouté",
+      "work": "Les Roses",
+      "year": "1824",
+      "luminance": [
+        42.0,
+        64.0,
+        85.0,
+        111.0,
+        147.0,
+        182.0,
+        207.0,
+        229.0,
+        247.0
+      ],
       "base": "rose-garden-8676079-base.webp",
       "petals": "rose-garden-8676079-petals.webp",
       "sourceFile": "rose-garden-8676079.jpg",
@@ -139,6 +292,29 @@
       "species": "tulip",
       "width": 814,
       "height": 1440,
+      "anchor": {
+        "x": 324,
+        "y": 1286
+      },
+      "bloom": {
+        "x": 376,
+        "y": 381
+      },
+      "botanical": "Tulipa agenensis",
+      "artist": "Pierre-Joseph Redouté",
+      "work": "Les Liliacées",
+      "year": "1802–1816",
+      "luminance": [
+        41.0,
+        59.0,
+        72.0,
+        90.0,
+        113.0,
+        141.0,
+        168.0,
+        201.0,
+        236.0
+      ],
       "base": "tulip-21346661-base.webp",
       "petals": "tulip-21346661-petals.webp",
       "sourceFile": "tulip-21346661.png",
@@ -161,6 +337,29 @@
       "species": "tulip",
       "width": 855,
       "height": 1440,
+      "anchor": {
+        "x": 285,
+        "y": 1286
+      },
+      "bloom": {
+        "x": 406,
+        "y": 178
+      },
+      "botanical": "Tulipa sylvestris",
+      "artist": "Pierre-Joseph Redouté",
+      "work": "Les Liliacées",
+      "year": "1802–1816",
+      "luminance": [
+        66.0,
+        102.0,
+        133.0,
+        156.0,
+        177.0,
+        192.0,
+        201.0,
+        212.0,
+        227.0
+      ],
       "base": "tulip-21346664-base.webp",
       "petals": "tulip-21346664-petals.webp",
       "sourceFile": "tulip-21346664.png",
@@ -183,6 +382,29 @@
       "species": "tulip",
       "width": 830,
       "height": 1424,
+      "anchor": {
+        "x": 487,
+        "y": 1270
+      },
+      "bloom": {
+        "x": 552,
+        "y": 193
+      },
+      "botanical": "Tulipa suaveolens",
+      "artist": "Pierre-Joseph Redouté",
+      "work": "Les Liliacées",
+      "year": "1802–1816",
+      "luminance": [
+        40.0,
+        48.0,
+        55.0,
+        62.0,
+        76.0,
+        115.0,
+        170.0,
+        220.0,
+        247.0
+      ],
       "base": "tulip-21346665-base.webp",
       "petals": "tulip-21346665-petals.webp",
       "sourceFile": "tulip-21346665.png",

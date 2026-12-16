@@ -19,9 +19,6 @@ import {
   WAX_SEAL_STYLES,
   resolveBackgroundTheme,
   arrangeBouquet,
-  renderWrapBackSVG,
-  renderWrapFrontSVG,
-  renderRibbonSVG,
   renderWaxSealSVG
 } from './arranger.js';
 import {
@@ -53,9 +50,10 @@ import {
   loadStateFromStorage
 } from './state.js';
 import { buildShareURL, loadStateFromURL } from './codec.js';
-import { buildCompositeBouquetSVGString } from './scene.js';
+import { paintScene, pickStem, prepareScene, sceneArtists } from './scene.js';
+import { getPlateArt } from './plates.js';
 import { exportBouquetCardWithPolaroid as renderExport } from './export.js';
-import { createPolaroidModal } from './modal.js';
+import { createPolaroidModal, bindPlateCredits } from './modal.js';
 import { storeDraftPhoto, readDraftPhoto, removeDraftPhoto, blobToDataUrl } from './draft-photo.js';
 
 export function startStudio() {
@@ -78,6 +76,10 @@ export function startStudio() {
   let exportGeneration = 0;
   let hydrationGeneration = 0;
   let cancelDrag;
+  let scene;
+  let rendering;
+  let sceneGeneration = 0;
+  let paintFrame;
 
   function readStudioDraft() {
     return loadStateFromStorage(initialCustomColors, initialCustomBgs) || createInitialState(initialCustomColors, initialCustomBgs);
@@ -101,13 +103,10 @@ export function startStudio() {
     stemCounter: document.getElementById('stem-counter'),
     counterValue: document.getElementById('counter-value'),
     canvasPane: document.getElementById('canvas-pane'),
-    bouquetStage: document.getElementById('bouquet-stage'),
+    artwork: document.getElementById('bouquet-artwork'),
     stageViewport: document.getElementById('stage-viewport'),
     emptyState: document.getElementById('empty-state'),
-    wrapBackLayer: document.getElementById('wrap-back-layer'),
     stemsLayer: document.getElementById('stems-layer'),
-    wrapFrontLayer: document.getElementById('wrap-front-layer'),
-    ribbonLayer: document.getElementById('ribbon-layer'),
     canvasGiftCard: document.getElementById('canvas-gift-card'),
     previewTo: document.getElementById('preview-to'),
     previewMessage: document.getElementById('preview-message'),
@@ -174,6 +173,7 @@ export function startStudio() {
     printDetails: document.getElementById('print-details')
   };
 
+  const credits = bindPlateCredits();
   const modal = createPolaroidModal(dom, () => state, getActivePolaroidPhotoSrc);
 
   function persistState() {
@@ -269,7 +269,7 @@ export function startStudio() {
     if (stem.type === 'rose') {
       const pal = resolveFlowerPalette('rose', stem.variant, stem.customLabel);
       const shapeTitle = stem.shape === 'garden' ? 'Garden Rose' : 'Rose';
-      const latin = stem.shape === 'garden' ? 'Rosa alba' : 'Rosa gallica';
+      const latin = stem.shape === 'garden' ? 'Rosa gallica' : 'Rosa alba · gallica';
       return {
         name: `${pal.label} ${shapeTitle}`,
         shortName: `${pal.label} Rose`,
@@ -394,13 +394,13 @@ export function startStudio() {
     syncSelectionUI();
   }
 
-  function updateSelectedStem(updater, { skipFullRender = false, reRenderSVG = false } = {}) {
+  function updateSelectedStem(updater, { skipFullRender = false, replaceArt = false } = {}) {
     const stem = state.stems.find((s) => s.uid === state.selectedUid);
     if (!stem) return;
     updater(stem);
     persistState();
 
-    if (reRenderSVG) {
+    if (replaceArt) {
       renderStems();
       renderArrangedStems();
       renderInspector();
@@ -574,6 +574,7 @@ export function startStudio() {
   }
 
   function renderSpecimenDrawer() {
+    if (state.keepsakeMode) return;
     const counts = getStemCounts();
     const atLimit = state.stems.length >= MAX_STEMS;
 
@@ -587,11 +588,9 @@ export function startStudio() {
       let popoverHTML = '';
 
       if (id === 'rose') {
-        const customLbl = findCustomColorLabel(state.customColors, 'rose', state.roseVariant);
         svgOptions = {
           variant: state.roseVariant,
           shape: state.roseShape,
-          customLabel: customLbl,
           idSuffix: 'card-rose'
         };
         shapeControlHTML = `
@@ -615,10 +614,8 @@ export function startStudio() {
         swatchesHTML = renderPaletteRow('rose', state.roseVariant);
         popoverHTML = renderCustomPopover('rose');
       } else if (id === 'tulip') {
-        const customLbl = findCustomColorLabel(state.customColors, 'tulip', state.tulipVariant);
         svgOptions = {
           variant: state.tulipVariant,
-          customLabel: customLbl,
           idSuffix: 'card-tulip'
         };
         swatchesHTML = renderPaletteRow('tulip', state.tulipVariant);
@@ -657,6 +654,21 @@ export function startStudio() {
         </div>
       `;
     }).join('');
+    for (const type of ['rose', 'tulip']) {
+      const host = dom.specimenList.querySelector(`[data-flower-card="${type}"] .specimen-thumb`);
+      getPlateArt({ type, shape: state.roseShape, variant: state[type + 'Variant'], seed: state.nextSeed }, true)
+        .then(art => {
+          if (!host.isConnected || !art) return;
+          const { image, plate } = art;
+          const preview = document.createElement('canvas');
+          preview.width = 108;
+          preview.height = 120;
+          const scale = 172 / image.height;
+          preview.getContext('2d').drawImage(image, 54 - plate.bloom.x / plate.width * image.width * scale,
+            52 - plate.bloom.y / plate.height * 172, image.width * scale, 172);
+          host.replaceChildren(preview);
+        });
+    }
   }
 
   function renderBackgroundControls() {
@@ -1089,100 +1101,61 @@ export function startStudio() {
     }
   }
 
-  function renderStageWraps() {
-    if (state.stems.length === 0) {
-      dom.wrapBackLayer.innerHTML = '';
-      dom.wrapFrontLayer.innerHTML = '';
-      dom.ribbonLayer.innerHTML = '';
-      return;
-    }
-
-    dom.wrapBackLayer.innerHTML = renderWrapBackSVG(state.wrap);
-    dom.wrapFrontLayer.innerHTML = renderWrapFrontSVG(state.wrap);
-    dom.ribbonLayer.innerHTML = renderRibbonSVG(state.ribbon, state.wrap);
-  }
-
-  function computeShadowStyleVars(zIndex, totalStems) {
-    const denom = Math.max(1, totalStems - 1);
-    const rank = Math.max(0, zIndex - 10);
-    const depthRatio = Math.max(0, Math.min(1, rank / denom));
-    const y = (1.8 + depthRatio * 5.2).toFixed(1);
-    const blur = (2.6 + depthRatio * 6.8).toFixed(1);
-    const alpha = (0.09 + depthRatio * 0.14).toFixed(3);
-    return `--shadow-y: ${y}px; --shadow-blur: ${blur}px; --shadow-alpha: ${alpha};`;
-  }
-
-  function formatStemTransform(stem) {
-    const sx = stem.flipX ? -stem.scale : stem.scale;
-    return `rotate(${stem.angle}deg) translateY(${stem.yOffset}px) scale(${sx}, ${stem.scale})`;
+  function paintStage() {
+    const focus = dom.stemsLayer.querySelector(':focus-visible');
+    paintScene(dom.artwork, scene, state.stems, focus?.dataset.stemUid || state.selectedUid);
   }
 
   function renderStems() {
-    const arranged = arrangeBouquet(state.stems, FLOWER_CATALOG);
-    const isEmpty = arranged.length === 0;
-
-    dom.emptyState.hidden = !isEmpty;
-
     cancelDrag?.();
-    dom.stemsLayer.innerHTML = arranged
-      .map((stem, index) => {
-        const selected = !state.keepsakeMode && stem.uid === state.selectedUid;
-        const svg = getFlowerSVG(stem.type, {
-          variant: stem.variant || undefined,
-          shape: stem.shape || undefined,
-          customLabel: stem.customLabel || '',
-          idSuffix: `stage-${index}`
-        });
-        const details = getStemDisplayDetails(stem);
-        const label = `${details.name}, angle ${stem.angle} degrees`;
-
-        return `
-          <div
-            class="stem-slot ${selected ? 'is-selected' : ''}"
-            data-role="${stem.role}"
-            tabindex="${state.keepsakeMode ? -1 : 0}"
-            role="button"
-            aria-pressed="${selected}"
-            aria-label="${escapeHTML(label)}"
-            style="z-index: ${stem.zIndex}; ${computeShadowStyleVars(stem.zIndex, arranged.length)} transform: ${formatStemTransform(stem)};"
-          >
-            ${svg}
-          </div>
-        `;
-      })
-      .join('');
-    Array.from(dom.stemsLayer.children).forEach((element, index) => {
-      element.dataset.stemUid = arranged[index].uid;
+    const generation = ++sceneGeneration;
+    scene = null;
+    dom.artwork.setAttribute('aria-busy', String(Boolean(state.stems.length)));
+    dom.emptyState.hidden = Boolean(state.stems.length);
+    dom.stemsLayer.replaceChildren();
+    if (!state.keepsakeMode) {
+      for (const stem of state.stems) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'stem-slot';
+        button.dataset.stemUid = stem.uid;
+        button.setAttribute('aria-pressed', String(stem.uid === state.selectedUid));
+        button.addEventListener('click', () => selectStem(stem.uid));
+        dom.stemsLayer.append(button);
+      }
+    }
+    if (!state.stems.length) paintStage();
+    rendering = prepareScene(state).then(next => {
+      if (generation !== sceneGeneration) return;
+      scene = next;
+      dom.artwork.setAttribute('aria-busy', 'false');
+      syncStemTransforms();
+    }).catch(error => {
+      if (generation !== sceneGeneration) return;
+      console.error(error);
+      dom.artwork.setAttribute('aria-busy', 'false');
+      scene = null;
+      paintStage();
+      showStatus('The bouquet could not be drawn. Please reload the page.', true);
     });
-
-    attachStemPointerHandlers();
   }
 
   function syncStemTransforms() {
     const arranged = arrangeBouquet(state.stems, FLOWER_CATALOG);
-    const byUid = new Map(arranged.map((s) => [s.uid, s]));
-
-    dom.stemsLayer.querySelectorAll('.stem-slot').forEach((el) => {
-      const uid = el.dataset.stemUid;
-      const item = byUid.get(uid);
-      if (!item) return;
-      el.style.zIndex = String(item.zIndex);
-      const denom = Math.max(1, arranged.length - 1);
-      const depthRatio = Math.max(0, Math.min(1, (item.zIndex - 10) / denom));
-      el.style.setProperty('--shadow-y', `${(1.8 + depthRatio * 5.2).toFixed(1)}px`);
-      el.style.setProperty('--shadow-blur', `${(2.6 + depthRatio * 6.8).toFixed(1)}px`);
-      el.style.setProperty('--shadow-alpha', (0.09 + depthRatio * 0.14).toFixed(3));
-      el.style.transform = formatStemTransform(item);
+    Array.from(dom.stemsLayer.children).forEach((button, index) => {
+      const stem = arranged[index];
+      button.textContent = `${getStemDisplayDetails(stem).name}, angle ${stem.angle} degrees`;
     });
+    paintStage();
   }
 
   function syncSelectionUI() {
     const hasSel = Boolean(!state.keepsakeMode && state.selectedUid && state.stems.some((s) => s.uid === state.selectedUid));
     if (!hasSel) state.selectedUid = null;
+    paintStage();
 
     dom.stemsLayer.querySelectorAll('.stem-slot').forEach((el) => {
       const match = el.dataset.stemUid === state.selectedUid;
-      el.classList.toggle('is-selected', match);
       el.setAttribute('aria-pressed', String(match));
     });
 
@@ -1292,7 +1265,6 @@ export function startStudio() {
     renderWrapAndRibbonControls();
     renderArrangedStems();
     renderNotePreview();
-    renderStageWraps();
     renderStems();
     renderInspector();
     renderKeepsakeMode();
@@ -1300,73 +1272,92 @@ export function startStudio() {
 
   // Direct Pointer Selection & Horizontal Drag-to-Fan on Canvas Stems
   function attachStemPointerHandlers() {
-    dom.stemsLayer.querySelectorAll('.stem-slot').forEach((el) => {
-      el.addEventListener('pointerdown', (e) => {
-        if (state.keepsakeMode || cancelDrag || !e.isPrimary || e.button !== 0) return;
-        e.stopPropagation();
+    const el = dom.artwork;
+    dom.stemsLayer.addEventListener('focusin', paintStage);
+    dom.stemsLayer.addEventListener('focusout', () => requestAnimationFrame(paintStage));
+    el.addEventListener('pointerdown', (e) => {
+      if (state.keepsakeMode || cancelDrag || !e.isPrimary || e.button !== 0) return;
+      const box = el.getBoundingClientRect();
+      const uid = pickStem(scene, (e.clientX - box.left)*440/box.width, (e.clientY - box.top)*540/box.height);
+      if (!uid) return;
+      e.stopPropagation();
+      selectStem(uid);
 
-        const uid = el.dataset.stemUid;
-        selectStem(uid);
+      const stem = state.stems.find((s) => s.uid === uid);
+      if (!stem) return;
 
-        const stem = state.stems.find((s) => s.uid === uid);
-        if (!stem) return;
+      const pointerId = e.pointerId;
+      el.setPointerCapture(pointerId);
+      const drag = new AbortController();
+      const options = { signal: drag.signal };
+      const startX = e.clientX;
+      const startAngleOffset = Number(stem.angleOffset) || 0;
+      const arrangedBefore = arrangeBouquet(state.stems, FLOWER_CATALOG).find((s) => s.uid === uid);
+      const baseAngle = arrangedBefore ? arrangedBefore.baseAngle : 0;
+      let dragging = false;
 
-        const pointerId = e.pointerId;
-        el.setPointerCapture(pointerId);
-        const drag = new AbortController();
-        const options = { signal: drag.signal };
-        const startX = e.clientX;
-        const startAngleOffset = Number(stem.angleOffset) || 0;
-        const arrangedBefore = arrangeBouquet(state.stems, FLOWER_CATALOG).find((s) => s.uid === uid);
-        const baseAngle = arrangedBefore ? arrangedBefore.baseAngle : 0;
-        let dragging = false;
+      const onPointerMove = (moveEvent) => {
+        if (moveEvent.pointerId !== pointerId) return;
+        const dx = moveEvent.clientX - startX;
+        if (!dragging && Math.abs(dx) > 4) {
+          dragging = true;
+          el.classList.add('is-dragging');
+        }
+        if (!dragging) return;
 
-        const onPointerMove = (moveEvent) => {
-          if (moveEvent.pointerId !== pointerId) return;
-          const dx = moveEvent.clientX - startX;
-          if (!dragging && Math.abs(dx) > 4) {
-            dragging = true;
-            el.classList.add('is-dragging');
-          }
-          if (!dragging) return;
-
-          const desiredTotal = Math.max(-42, Math.min(42, baseAngle + startAngleOffset + dx * 0.25));
-          stem.angleOffset = Number((desiredTotal - baseAngle).toFixed(1));
+        const desiredTotal = Math.max(-42, Math.min(42, baseAngle + startAngleOffset + dx * 0.25));
+        stem.angleOffset = Number((desiredTotal - baseAngle).toFixed(1));
+        cancelAnimationFrame(paintFrame);
+        paintFrame = requestAnimationFrame(() => {
           syncStemTransforms();
           renderInspector();
-        };
+        });
+      };
 
-        cancelDrag = event => {
-          if (event?.pointerId !== undefined && event.pointerId !== pointerId) return;
-          cancelDrag = null;
-          drag.abort();
-          if (el.hasPointerCapture(pointerId)) el.releasePointerCapture(pointerId);
-          el.classList.remove('is-dragging');
-          if (dragging && state.stems.includes(stem)) {
-            persistState();
-            renderArrangedStems();
-          }
-        };
-        el.addEventListener('pointermove', onPointerMove, options);
-        for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-          el.addEventListener(name, cancelDrag, options);
+      cancelDrag = event => {
+        if (event?.pointerId !== undefined && event.pointerId !== pointerId) return;
+        cancelDrag = null;
+        drag.abort();
+        if (el.hasPointerCapture(pointerId)) el.releasePointerCapture(pointerId);
+        el.classList.remove('is-dragging');
+        cancelAnimationFrame(paintFrame);
+        if (dragging && state.stems.includes(stem)) {
+          syncStemTransforms();
+          renderInspector();
+          persistState();
+          renderArrangedStems();
         }
-        window.addEventListener('blur', cancelDrag, options);
-      });
-
-      el.addEventListener('keydown', (e) => {
-        if (state.keepsakeMode) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          selectStem(el.dataset.stemUid);
-        }
-      });
+      };
+      el.addEventListener('pointermove', onPointerMove, options);
+      for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        el.addEventListener(name, cancelDrag, options);
+      }
+      window.addEventListener('blur', cancelDrag, options);
     });
   }
 
-  function handlePrintRecipe() {
-    if (!state.stems.length) return;
-    dom.printBouquetClone.innerHTML = buildCompositeBouquetSVGString(380, 466, state);
+  async function handlePrintRecipe() {
+    const generation = sceneGeneration;
+    await rendering;
+    if (!scene || sceneGeneration !== generation) return;
+    preparePrint();
+    const image = dom.printDetails.querySelector('img');
+    if (image) await image.decode().catch(() => {});
+    if (generation !== sceneGeneration) return;
+    // beforeprint fires synchronously. Reuse the already decoded photo.
+    window.removeEventListener('beforeprint', preparePrint);
+    try { window.print(); }
+    finally { window.addEventListener('beforeprint', preparePrint); }
+  }
+
+  function preparePrint() {
+    const colophon = document.getElementById('print-colophon');
+    colophon.textContent = '';
+    dom.printDetails.replaceChildren();
+    paintScene(dom.printBouquetClone, scene, state.stems);
+    if (!scene) return;
+    const artists = sceneArtists(scene);
+    if (artists.length) colophon.textContent = 'Botanical plates by ' + artists.join(' · ');
 
     const entries = getGroupedRecipeEntries();
     const itemsHTML = entries
@@ -1410,8 +1401,6 @@ export function startStudio() {
       quote.textContent = note.join('\n');
       details.append(quote);
     }
-
-    window.print();
   }
 
   async function copyShareLink() {
@@ -1477,6 +1466,8 @@ export function startStudio() {
   }
 
   function bindEvents() {
+    attachStemPointerHandlers();
+    window.addEventListener('beforeprint', preparePrint);
     // Specimen Drawer Custom Color Inputs & Popover
     dom.specimenList.addEventListener('input', (e) => {
       if (e.target.id === 'custom-color-picker') {
@@ -1841,7 +1832,7 @@ export function startStudio() {
       const nextShape = btn.dataset.inspShape === 'garden' ? 'garden' : 'classic';
       updateSelectedStem((stem) => {
         if (stem.type === 'rose') stem.shape = nextShape;
-      }, { reRenderSVG: true });
+      }, { replaceArt: true });
     });
 
     dom.inspColorSwatches.addEventListener('click', (e) => {
@@ -1852,7 +1843,7 @@ export function startStudio() {
         stem.variant = val;
         const hex = normalizeHex(val);
         stem.customLabel = hex ? findCustomColorLabel(state.customColors, stem.type, hex) : '';
-      }, { reRenderSVG: true });
+      }, { replaceArt: true });
     });
 
     dom.btnRotLeft.addEventListener('click', () => {
@@ -1931,7 +1922,7 @@ export function startStudio() {
     dom.recipientRetry.addEventListener('click', () => hydrateRemoteBouquet(remoteId));
 
     window.addEventListener('keydown', (e) => {
-      if (modal.isOpen) return;
+      if (modal.isOpen || credits.open) return;
 
       if (state.keepsakeMode) return;
       const tag = document.activeElement?.tagName;

@@ -1,3 +1,4 @@
+import { loadManifest } from './plates.js';
 import { renderWaxSealSVG } from './arranger.js';
 import { formatPolaroidDate } from './state.js';
 
@@ -71,4 +72,38 @@ export function createPolaroidModal(dom, getState, getPhotoSrc) {
   dom.btnPolaroidFlip.addEventListener('click', flip);
   dom.btnPolaroidClose.addEventListener('click', close);
   return { open, close, sync, get isOpen() { return dialog.open; } };
+}
+
+export function bindPlateCredits() {
+  const dialog = document.getElementById('plate-dialog');
+  const list = document.getElementById('plate-list');
+  async function open() {
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    if (list.children.length) return;
+    list.textContent = 'Loading plate records…';
+    const manifest = await loadManifest();
+    if (!manifest) {
+      list.textContent = 'Plate records are unavailable. Reload the page to try again.';
+      return;
+    }
+    list.replaceChildren(...manifest.plates.map(plate => {
+      const entry = document.createElement('li');
+      const name = document.createElement('em');
+      name.textContent = plate.botanical;
+      entry.append(name, plate.artist, document.createElement('br'),
+        `${plate.work} · ${plate.year} · ${plate.license}`);
+      if (plate.page.startsWith('https://commons.wikimedia.org/wiki/File:')) {
+        const link = document.createElement('a');
+        link.href = plate.page;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Wikimedia Commons';
+        entry.append(' · ', link);
+      }
+      return entry;
+    }));
+  }
+  document.querySelectorAll('.plate-credits').forEach(button => button.addEventListener('click', open));
+  return dialog;
 }

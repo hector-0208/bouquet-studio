@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- SVG Filters: Paper Grain Overlay & Hand-Pressed Paper Tooth Edge Displacement -->
+  <!-- Paper grain for the stationery mat -->
   <svg class="sr-only-defs" aria-hidden="true" width="0" height="0">
     <defs>
       <filter id="herbarium-grain" x="0%" y="0%" width="100%" height="100%">
@@ -28,11 +28,6 @@
         <feComponentTransfer in="monoNoise" result="softNoise">
           <feFuncA type="table" tableValues="0 0.042" />
         </feComponentTransfer>
-      </filter>
-
-      <filter id="paper-tooth" x="-6%" y="-6%" width="112%" height="112%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.042" numOctaves="2" seed="7" result="toothNoise" />
-        <feDisplacementMap in="SourceGraphic" in2="toothNoise" scale="1.35" xChannelSelector="R" yChannelSelector="G" />
       </filter>
     </defs>
   </svg>
@@ -125,6 +120,7 @@
           <div class="specimen-list" id="specimen-list">
             <!-- Populated dynamically by app.js -->
           </div>
+          <button type="button" class="plate-credits" aria-haspopup="dialog" aria-controls="plate-dialog">Plate Credits</button>
         </section>
 
         <!-- Section 02: Stationery Mat, Wrapping & Ribbon -->
@@ -292,17 +288,8 @@
               <button type="button" class="action-btn" id="btn-empty-sample">Load Sample Study</button>
             </div>
 
-            <!-- Layer 1: Crinkled Back Collar & Shaded Inner Pocket (z-index: 2) -->
-            <div class="bouquet-layer bouquet-wrap-back" id="wrap-back-layer" aria-hidden="true"></div>
-
-            <!-- Layer 2: Organic Radial Stems with Depth Shadows (z-index: 10..24) -->
-            <div class="bouquet-layer bouquet-stems" id="stems-layer"></div>
-
-            <!-- Layer 3: Asymmetric Overlapping Front Fold (z-index: 60, pointer-events: none) -->
-            <div class="bouquet-layer bouquet-wrap-front" id="wrap-front-layer" aria-hidden="true"></div>
-
-            <!-- Layer 4: Organic Hand-Tied Ribbon & Bow (z-index: 62, pointer-events: none) -->
-            <div class="bouquet-layer bouquet-ribbon" id="ribbon-layer" aria-hidden="true"></div>
+            <canvas id="bouquet-artwork" width="880" height="1080" aria-label="Hand-tied botanical bouquet"></canvas>
+            <div id="stems-layer" class="stem-controls" role="group" aria-label="Select a stem"></div>
 
             <!-- Tactile Tilted Polaroid Keepsake Card (Click to pull out & flip) -->
             <button
@@ -399,6 +386,7 @@
           <button type="button" class="action-btn" id="btn-keepsake-create">
             <span>Make Your Own Bouquet</span>
           </button>
+          <button type="button" class="plate-credits" aria-haspopup="dialog" aria-controls="plate-dialog">Plate Credits</button>
         </footer>
 
         <!-- Bottom Stem Inspector & In-Place Flower Editor -->
@@ -490,14 +478,23 @@
     </main>
   </div>
 
+  <dialog id="plate-dialog" aria-labelledby="plate-heading">
+    <header>
+      <h2 id="plate-heading">Plate Credits</h2>
+      <form method="dialog"><button class="plate-close" autofocus>Close</button></form>
+    </header>
+    <ol id="plate-list"></ol>
+  </dialog>
+
   <!-- Dedicated Print-Only Herbarium Recipe Sheet -->
   <section class="print-recipe-sheet" id="print-sheet" aria-hidden="true">
     <div class="print-masthead">
       <h2>Atelier Flora</h2>
       <p>Botanical Keepsake Recipe Card</p>
     </div>
-    <div id="print-bouquet-clone" class="print-bouquet-clone"></div>
+    <canvas id="print-bouquet-clone" class="print-bouquet-clone" width="880" height="1080"></canvas>
     <div id="print-details" class="print-details"></div>
+    <footer id="print-colophon"></footer>
   </section>
 
   <script type="module" src="app.js"></script>

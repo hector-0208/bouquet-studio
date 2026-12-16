@@ -578,7 +578,7 @@ export const FLOWER_CATALOG = {
     id: 'tulip',
     shortCode: 't',
     name: 'Dutch Tulip',
-    latin: 'Tulipa gesneriana',
+    latin: 'Tulipa',
     role: 'secondary',
     roleLabel: 'Arching Bloom',
     defaultZIndex: 24,

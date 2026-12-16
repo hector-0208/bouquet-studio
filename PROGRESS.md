@@ -1,10 +1,18 @@
 # Atelier Flora — Session Progress & Architecture Log
 
-**Last Updated:** 2026-12-14
+**Last Updated:** 2026-12-16
 **Project:** Atelier Flora — Interactive Bouquet Composer (`h:\Coding\Web Dev\bouquet-studio`)
 **Inspiration:** `https://www.digibouquet.com`
 
 ---
+
+## December 16 — Botanical plate integration
+
+- The manifest lists nine credited plate pairs. Seeded Classic views use 14953049 and 8672049, Garden Cup uses 8670071 and 8676079, and Tulip uses 21346665, 21346664 and 21346661. Keep these ordered lists stable for shared bouquets. The two pale spray views stay outside the rotation.
+- `scripts/build_plates.py` measures nine luminance percentiles on each encoded petal mask and checks the lower stem anchor against the base alpha. Loose scans in the staging folder await individual tracing and provenance review.
+- `plates.js` decodes active pairs on demand, maps the median to the chosen swatch through an OKLab watercolor ramp and caches up to 18 tinted canvases at 240 or 960 pixels high. SVGs cover baby’s breath, eucalyptus and unavailable artwork.
+- `scene.js` seats mirrored and scaled stems at (220, 445) and paints the stage, print and PNG with shared pocket clipping, layer order and shadows. A low-resolution alpha map supports direct selection through gaps. The credits dialog lists the collection, while the print colophon uses only successfully drawn plates.
+- `node scripts/verify.mjs` covers the manifest, WebP headers, seeded views, ramps, LRU eviction, binding transforms, credits and static allowlist alongside the previous checks. Headless Chrome previews covered all four studies, mobile Keepsake, pointer dragging, print, PNG and forced decode failure. Firefox, Waterfox and Safari remain unverified.
 
 ## December 14 hardening pass
 

@@ -1,6 +1,9 @@
-# Keep the public README and the architecture log.
+# Keep project rules, public documentation and plate credits.
 *.md
 !README.md
+!AGENTS.md
+!PRD.md
+!.agents/skills/botanical-editorial-ui/SKILL.md
 !PROGRESS.md
 !assets/plates/CREDITS.md
 !supabase/migrations/*.sql

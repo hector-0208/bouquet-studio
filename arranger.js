@@ -110,18 +110,8 @@ export function resolveBackgroundTheme(bgId, customBgs = []) {
   return BG_STYLES.cotton;
 }
 
-/**
- * Shared stage tie-point coordinates:
- * Stage viewBox is 440 x 540.
- * Stem SVG (240 x 460) sits at left: 22.727%, top: 7.407%, width: 54.545%, height: 85.185%.
- * Stem transform-origin (50% 88%) corresponds exactly to stage (220, 444.8).
- */
-export const STAGE_TIE_POINT = {
-  x: 220,
-  y: 445,
-  stemOriginX: '50%',
-  stemOriginY: '88%'
-};
+// All artwork is registered to this binding point in the 440 × 540 scene.
+export const STAGE_TIE_POINT = { x: 220, y: 445 };
 
 export const WRAP_ORDER = [
   'kraft',
@@ -299,13 +289,13 @@ const ROLE_CONFIG = {
     yRange: [-2, 14]
   },
   secondary: {
-    maxSpread: 26,
+    maxSpread: 32,
     singleBias: 15,
     scaleRange: [0.95, 1.05],
     yRange: [-6, 8]
   },
   focal: {
-    maxSpread: 19,
+    maxSpread: 22,
     singleBias: -3,
     scaleRange: [0.94, 1.04],
     yRange: [2, 20]
@@ -420,6 +410,8 @@ export function arrangeBouquet(stems, catalog) {
           ? minY + (1 - centerFactor) * (maxY - minY) * 0.65 + (slotIndex % 2) * 5 + jitterY
           : minY + ((slotIndex % 3) / 2) * (maxY - minY) + jitterY;
 
+      // Lift the center bloom of a fan clear of its neighbors' leaves.
+      const crown = role === 'focal' && total >= 3 ? 48 * Math.max(0, 1 - Math.abs(baseAngle) / 14) : 0;
       const [minS, maxS] = cfg.scaleRange;
       const autoScale = Number(
         (minS + ((jitterScale + 1) / 2) * (maxS - minS)).toFixed(3)
@@ -439,7 +431,7 @@ export function arrangeBouquet(stems, catalog) {
         role,
         baseAngle: Number(baseAngle.toFixed(1)),
         angle: Number(angle.toFixed(1)),
-        yOffset: Number(yOffset.toFixed(1)),
+        yOffset: Number((yOffset - crown).toFixed(1)),
         scale,
         flipX,
         layerOrder,
@@ -716,6 +708,8 @@ export function renderWrapFrontSVG(wrapId = 'kraft') {
   }
 
   const theme = buildWrapTheme(wrapId, 'front');
+  // Flared inner paper corners tuck the outer leaves inside the sleeve.
+  const liner = 'M 16 244 Q 127 285 218 367 Q 330 276 424 239 C 386 315 306 371 263 444 L 177 444 C 138 377 56 332 16 244 Z';
   const leftFlapPath =
     'M 86 266 C 118 292, 152 316, 188 338 C 216 356, 236 372, 252 388 L 238 514 C 218 522, 196 518, 184 508 L 176 446 C 138 394, 104 328, 86 266 Z';
   const rightFlapPath =
@@ -732,6 +726,11 @@ export function renderWrapFrontSVG(wrapId = 'kraft') {
         </linearGradient>
       </defs>
 
+      <path d="${liner}" fill="${theme.backFill}" stroke="${theme.strokeColor}" stroke-opacity=".4"/>
+      ${theme.patternOverlay ? `<path d="${liner}" fill="${theme.patternOverlay}"/>` : ''}
+      <!-- Narrow contact shade on stems just inside the folded lip -->
+      <path d="M 89 267 Q 147 310 216 354 Q 304 300 353 262" fill="none" stroke="#1F241F" stroke-opacity=".09" stroke-width="9"/>
+      <path d="M 89 268 Q 147 312 216 356 Q 304 302 353 263" fill="none" stroke="#1F241F" stroke-opacity=".14" stroke-width="4"/>
       <!-- Left Under-Fold Flap -->
       <path d="${leftFlapPath}" fill="${theme.leftFill}" stroke="${theme.strokeColor}" stroke-opacity="0.45" stroke-width="1" stroke-linejoin="round"/>
       ${theme.patternOverlay ? `<path d="${leftFlapPath}" fill="${theme.patternOverlay}"/>` : ''}
@@ -756,6 +755,9 @@ export function renderWrapFrontSVG(wrapId = 'kraft') {
 export function renderRibbonSVG(ribbonId = 'ballet', wrapId = 'kraft') {
   const r = Object.hasOwn(RIBBON_STYLES, ribbonId) ? RIBBON_STYLES[ribbonId] : RIBBON_STYLES.ballet;
   const bandHalfWidth = wrapId === 'bare' ? 21 : 44;
+  const knotShade = `<defs><radialGradient id="knot-shade">
+    <stop stop-color="#1F241F" stop-opacity=".44"/><stop offset="1" stop-color="#1F241F" stop-opacity="0"/>
+  </radialGradient></defs><ellipse cx="222" cy="448" rx="18" ry="12" fill="url(#knot-shade)"/>`;
   const leftX = 220 - bandHalfWidth;
   const rightX = 220 + bandHalfWidth;
 
@@ -780,6 +782,7 @@ export function renderRibbonSVG(ribbonId = 'ballet', wrapId = 'kraft') {
         <path d="M 222 449 C 234 472, 246 492, 256 510" fill="none" stroke="${r.main}" stroke-width="2.5" stroke-linecap="round"/>
         <path d="M 188 516 L 185 522 M 188 516 L 191 521 M 256 510 L 259 516 M 256 510 L 253 516" fill="none" stroke="${r.light}" stroke-width="1.2" stroke-linecap="round"/>
 
+        ${knotShade}
         <!-- Pinched Twine Knot -->
         <path d="M 213 442 C 216 437, 224 437, 227 442 C 229 447, 226 452, 220 453 C 214 452, 211 447, 213 442 Z" fill="${r.main}" stroke="${r.edge}" stroke-opacity="0.45" stroke-width="0.9"/>
       </svg>
@@ -806,7 +809,7 @@ export function renderRibbonSVG(ribbonId = 'ballet', wrapId = 'kraft') {
           <stop offset="45%" stop-color="${r.main}" />
           <stop offset="100%" stop-color="${r.dark}" />
         </linearGradient>
-        <linearGradient id="ribbon-loop-r" x1="100%" y1="0%" x2="0%" y2="100%">
+        <linearGradient id="ribbon-loop-r" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="${r.light}" />
           <stop offset="50%" stop-color="${r.main}" />
           <stop offset="100%" stop-color="${r.dark}" />
@@ -858,6 +861,7 @@ export function renderRibbonSVG(ribbonId = 'ballet', wrapId = 'kraft') {
       <path d="M 174 444 C 184 432, 200 434, 212 442" fill="none" stroke="${r.light}" stroke-width="1.2" stroke-linecap="round" opacity="${isOrganza ? '0.85' : '0.62'}"/>
       <path d="M 264 449 C 254 437, 239 438, 228 444" fill="none" stroke="${r.light}" stroke-width="1.2" stroke-linecap="round" opacity="${isOrganza ? '0.85' : '0.62'}"/>
 
+      ${knotShade}
       <!-- Pinched Center Knot with Soft Gather Creases -->
       <path d="M 212 438 C 216 433, 224 433, 228 438 C 231 445, 229 452, 220 454 C 211 452, 209 445, 212 438 Z" fill="${isGingham ? mainFill : r.dark}" fill-opacity="${isOrganza ? '0.65' : '1'}" ${stitchAttr}/>
       <path d="M 215 441 Q 220 439 225 441 M 216 447 Q 220 449 224 447" fill="none" stroke="${r.light}" stroke-width="0.95" stroke-linecap="round" opacity="0.6"/>

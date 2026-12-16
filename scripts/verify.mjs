@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { buildShareURL, loadStateFromURL } from '../codec.js';
 import { createInitialState, escapeHTML, normalizeCalendarDate, normalizeRemoteBouquet } from '../state.js';
+import { TINT_LIMIT, choosePlate, createLRU, tintRamp } from '../plates.js';
+import { seatStem, sceneArtists } from '../scene.js';
+import { STAGE_TIE_POINT } from '../arranger.js';
 import { getFlowerSVG } from '../flowers-svg.js';
 import { validatePhotoUrl } from '../storage-backend.js';
 
@@ -61,7 +64,82 @@ assert.equal(validatePhotoUrl('/uploads/12345678.jpg', page), '/uploads/12345678
 assert.equal(validatePhotoUrl('//other.test/uploads/12345678.jpg', page), null);
 assert.equal(validatePhotoUrl('/uploads/12345678.jpg?x=1', page), null);
 
-const modules = ['app.js', 'arranger.js', 'codec.js', 'draft-photo.js', 'export.js', 'flowers-svg.js',
+const assets = new URL('../assets/plates/', import.meta.url);
+const manifest = JSON.parse(await readFile(new URL('manifest.json', assets), 'utf8'));
+assert.equal(manifest.version, 2);
+assert.deepEqual(manifest.activeViews, {
+  classicRose: ['rose-classic-14953049', 'rose-garden-8672049'],
+  gardenRose: ['rose-garden-8670071', 'rose-garden-8676079'],
+  tulip: ['tulip-21346665', 'tulip-21346664', 'tulip-21346661']
+});
+const unique = new Set();
+for (const plate of manifest.plates) {
+  assert.ok(!unique.has(plate.id));
+  unique.add(plate.id);
+  for (const key of ['artist', 'botanical', 'work', 'year']) assert.ok(plate[key]?.trim(), key);
+  assert.match(plate.license, /^(Public domain|CC0)$/);
+  assert.match(plate.page, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+  for (const layer of ['base', 'petals']) {
+    assert.equal(plate[layer], `${plate.id}-${layer}.webp`);
+    const bytes = await readFile(new URL(plate[layer], assets));
+    assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(bytes.readUInt32LE(4) + 8, bytes.length);
+    assert.equal(bytes.toString('ascii', 8, 16), 'WEBPVP8X');
+    assert.ok(bytes[20] & 16, 'missing WebP alpha flag');
+    assert.equal(bytes.readUIntLE(24, 3) + 1, plate.width);
+    assert.equal(bytes.readUIntLE(27, 3) + 1, plate.height);
+  }
+  assert.ok(plate.anchor.x > 0 && plate.anchor.x < plate.width);
+  assert.ok(plate.anchor.y > 0.8*plate.height && plate.anchor.y < plate.height);
+  assert.ok(plate.bloom.y > 0 && plate.bloom.y < plate.anchor.y);
+  assert.equal(plate.luminance.length, 9);
+  assert.ok(plate.luminance.every((v,i,a) => v >= 0 && v <= 255 && (!i || v > a[i-1])));
+  for (const hex of ['#E89EB0', '#9E1F28', '#FAF7F0', '#F7F4EB', '#F0DCA8']) {
+    const ramp = tintRamp(hex, plate.luminance);
+    const mid = Math.round(plate.luminance[4])*3;
+    assert.deepEqual([...ramp.slice(mid, mid+3)], [...Buffer.from(hex.slice(1), 'hex')]);
+    if (hex.startsWith('#F')) assert.ok(ramp[0] > ramp[1] && ramp[1] > ramp[2], 'warm ivory shadows');
+  }
+}
+for (const plate of [...manifest.plates, null]) {
+  for (const angle of [-44, -12.3, 0, 31.5, 44]) for (const flipX of [false, true]) {
+    for (const scale of [0.84, 1.16]) {
+      const [a,b,c,d,e,f] = seatStem({ angle, scale, flipX, yOffset: -11 }, plate, [[0,0],[1,0]]);
+      const { x, y } = plate?.anchor ?? { x: 120, y: 405 };
+      assert.ok(Math.abs(a*x+c*y+e - STAGE_TIE_POINT.x) < 1e-8);
+      assert.ok(Math.abs(b*x+d*y+f - STAGE_TIE_POINT.y) < 1e-8);
+      assert.equal(a*d-b*c < 0, flipX);
+    }
+  }
+}
+for (const [role, views] of Object.entries(manifest.activeViews)) {
+  for (let seed = 1; seed <= views.length*2; seed++) {
+    const stem = { type: role === 'tulip' ? 'tulip' : 'rose', shape: role === 'gardenRose' ? 'garden' : 'classic', seed };
+    const expected = views[(seed-1)%views.length];
+    assert.equal(choosePlate(manifest, stem).id, expected);
+    assert.equal(choosePlate(manifest, { ...stem, uid: 'other', layerOrder: 14, flipX: true, variant: '#111111' }).id, expected);
+  }
+}
+for (const type of ['babysBreath', 'eucalyptus']) assert.equal(choosePlate(manifest, { type }), null);
+assert.equal(choosePlate(null, draft.stems[0]), null);
+assert.deepEqual(loaded.stems.map(s => choosePlate(manifest,s).id), draft.stems.map(s => choosePlate(manifest,s).id));
+const art = new Map([['a', { plate: choosePlate(manifest, { type: 'rose', seed: 1 }) }], ['b', {}]]);
+assert.deepEqual(sceneArtists({ art }), ['Pierre-Joseph Redouté']);
+art.delete('a');
+assert.deepEqual(sceneArtists({ art }), []);
+
+const cache = createLRU(TINT_LIMIT);
+const item = key => cache.get(key, () => ({ key }));
+const hot = item(0), evicted = item(1);
+for (let i=2; i<100; i++) {
+  assert.equal(item(0), hot);
+  item(i);
+  assert.ok(cache.size <= TINT_LIMIT);
+}
+assert.equal(cache.size, TINT_LIMIT);
+assert.notEqual(item(1), evicted);
+
+const modules = ['plates.js', 'app.js', 'arranger.js', 'codec.js', 'draft-photo.js', 'export.js', 'flowers-svg.js',
   'modal.js', 'scene.js', 'state.js', 'storage-backend.js'];
 await Promise.all(modules.map(name => import(new URL('../' + name, import.meta.url))));
 
@@ -84,7 +162,15 @@ try {
   for (const path of ['/', '/index.html', '/styles.css', ...modules.map(name => '/' + name)]) {
     assert.equal((await request(path)).status, 200, path);
   }
-  for (const path of ['/server.mjs', '/README.md', '/.git/config', '/data/state.json', '/supabase/migrations/20261214000100_harden_bouquet_sharing.sql']) {
+  const index = await request('/assets/plates/manifest.json');
+  assert.deepEqual(await index.json(), manifest);
+  for (const plate of manifest.plates) {
+    for (const layer of [plate.base, plate.petals]) {
+      const file = await request('/assets/plates/' + layer, { method: 'HEAD' });
+      assert.equal(file.headers.get('content-type'), 'image/webp');
+    }
+  }
+  for (const path of ['/assets/plates-candidates/sources.txt', '/assets/plates/CREDITS.md', '/assets/plates/other-base.webp', '/server.mjs', '/README.md', '/.git/config', '/data/state.json', '/supabase/migrations/20261214000100_harden_bouquet_sharing.sql']) {
     assert.equal((await request(path)).status, 404, path);
   }
   assert.equal((await post('null')).status, 400);
@@ -115,4 +201,4 @@ try {
   await rm(data, { recursive: true, force: true });
 }
 
-console.log('Passed codec, untrusted data, module imports, and local API checks.');
+console.log('Passed plates, tint ramps, LRU bounds, anchors, seeded views, codec, untrusted data, module imports and local API checks.');

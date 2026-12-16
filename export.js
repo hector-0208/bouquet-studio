@@ -1,7 +1,7 @@
 
 import { WAX_SEAL_STYLES, resolveBackgroundTheme } from './arranger.js';
 import { formatPolaroidDate } from './state.js';
-import { buildCompositeBouquetSVGString } from './scene.js';
+import { prepareScene, paintScene } from './scene.js';
 function loadImageForCanvas(src, { cors = false } = {}) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -86,12 +86,13 @@ export async function exportBouquetCardWithPolaroid(state, { photoSrc, cors, rec
 
   showStatus('Rendering archival keepsake card...');
 
-  const svgStr = buildCompositeBouquetSVGString(880, 1080, state);
-  const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-  const svgUrl = URL.createObjectURL(svgBlob);
-
   try {
-    const bouquetImg = await loadImageForCanvas(svgUrl);
+    const scene = await prepareScene(state);
+    if (!isCurrent()) return;
+    const bouquetImg = document.createElement('canvas');
+    bouquetImg.width = 880;
+    bouquetImg.height = 1080;
+    paintScene(bouquetImg, scene, state.stems);
     const width = 1200;
     const height = 1540;
     const canvas = document.createElement('canvas');
@@ -293,8 +294,6 @@ export async function exportBouquetCardWithPolaroid(state, { photoSrc, cors, rec
   } catch (err) {
     console.error('[exportBouquetCardWithPolaroid] Export error:', err);
     if (isCurrent()) showStatus(err.name === 'SecurityError' ? 'The photo could not be safely included. No PNG was downloaded.' : 'Could not export card PNG', true);
-  } finally {
-    URL.revokeObjectURL(svgUrl);
   }
 }
 

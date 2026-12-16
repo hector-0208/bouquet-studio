@@ -21,8 +21,19 @@ const SAFE_UPLOAD_URL_REGEX = /^\/uploads\/([A-Za-z0-9_-]{6,32}\.(jpg|jpeg|png|w
 const STATIC_FILES = new Set([
   'index.html', 'styles.css', 'app.js', 'flowers-svg.js', 'arranger.js',
   'storage-backend.js', 'state.js', 'codec.js', 'scene.js', 'export.js',
-  'modal.js', 'draft-photo.js',
+  'modal.js', 'draft-photo.js', 'plates.js', 'assets/plates/manifest.json',
 ]);
+
+// Keep candidate scans, scripts and credits outside the public asset allowlist.
+try {
+  const manifest = JSON.parse(await fs.readFile(path.join(ROOT_DIR, 'assets/plates/manifest.json'), 'utf8'));
+  for (const { id } of manifest.plates) {
+    if (!/^[a-z0-9-]+$/.test(id)) continue;
+    for (const suffix of ['base', 'petals']) STATIC_FILES.add(`assets/plates/${id}-${suffix}.webp`);
+  }
+} catch {
+  console.warn('No plate index. Using SVG artwork.');
+}
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
