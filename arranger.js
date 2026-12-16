@@ -129,56 +129,56 @@ export const WRAP_STYLES = {
     id: 'kraft',
     label: 'Unbleached Kraft',
     shortLabel: 'Kraft Paper',
-    swatch: '#C5AC87',
-    swatchCSS: 'background-color: #C5AC87;',
-    description: 'Warm recycled botanical kraft'
+    swatch: '#B48D5C',
+    swatchCSS: 'background-color: #B48D5C; background-image: radial-gradient(rgba(74,52,28,0.28) 1px, transparent 1px); background-size: 6px 6px;',
+    description: 'Fibrous unbleached botanical kraft'
   },
   linen: {
     id: 'linen',
     label: 'Pressed Linen',
     shortLabel: 'Pressed Linen',
-    swatch: '#E8E0CD',
-    swatchCSS: 'background-color: #E8E0CD; background-image: repeating-linear-gradient(0deg, rgba(180,168,142,0.22) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(180,168,142,0.22) 0 1px, transparent 1px 4px);',
-    description: 'Textured ivory woven paper'
+    swatch: '#CFC0A0',
+    swatchCSS: 'background-color: #D5C7AA; background-image: repeating-linear-gradient(0deg, rgba(112,96,68,0.24) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(112,96,68,0.24) 0 1px, transparent 1px 4px);',
+    description: 'Heavy oatmeal flax woven paper'
   },
   gingham: {
     id: 'gingham',
     label: 'Sage Gingham',
     shortLabel: 'Sage Gingham',
-    swatch: '#A7BA9F',
-    swatchCSS: 'background-color: #F7F3E9; background-image: repeating-linear-gradient(45deg, rgba(104,130,107,0.34) 0 5px, transparent 5px 10px), repeating-linear-gradient(-45deg, rgba(104,130,107,0.34) 0 5px, transparent 5px 10px);',
-    description: '45° translucent sage gingham on cream'
+    swatch: '#7A9679',
+    swatchCSS: 'background-color: #EFE7D4; background-image: repeating-linear-gradient(45deg, rgba(78,108,82,0.44) 0 5px, transparent 5px 10px), repeating-linear-gradient(-45deg, rgba(78,108,82,0.44) 0 5px, transparent 5px 10px);',
+    description: '45° woven sage gingham on warm ecru'
   },
   polka: {
     id: 'polka',
     label: 'Blush Polka Dot',
     shortLabel: 'Blush Polka',
-    swatch: '#F1D7DA',
-    swatchCSS: 'background-color: #F1D7DA; background-image: radial-gradient(circle at 4px 4px, #FFFDF8 2px, transparent 2.3px); background-size: 9px 9px;',
-    description: 'Soft blush tissue with cream dots'
+    swatch: '#D8A3AD',
+    swatchCSS: 'background-color: #DDA8B2; background-image: radial-gradient(at 4px 4px, #FCF7EF 1.9px, transparent 2.2px); background-size: 9px 9px;',
+    description: 'Antique rosewood tissue with ivory dots'
   },
   newsprint: {
     id: 'newsprint',
     label: 'Vintage Newsprint',
     shortLabel: 'Newsprint',
-    swatch: '#ECE4D3',
-    swatchCSS: 'background-color: #ECE4D3; background-image: repeating-linear-gradient(180deg, rgba(92,97,88,0.28) 0 1px, transparent 1px 4px);',
-    description: 'Aged ivory paper with editorial print'
+    swatch: '#D5C6A7',
+    swatchCSS: 'background-color: #DDD0B4; background-image: repeating-linear-gradient(180deg, rgba(58,53,45,0.34) 0 1px, transparent 1px 4px);',
+    description: 'Aged botanical broadsheet journal'
   },
   pinstripe: {
     id: 'pinstripe',
     label: 'French Pinstripe',
     shortLabel: 'Pinstripe',
-    swatch: '#F3EFE4',
-    swatchCSS: 'background-color: #F3EFE4; background-image: repeating-linear-gradient(90deg, rgba(94,104,90,0.42) 0 1px, transparent 1px 5px);',
-    description: 'Fine vertical stripes on off-white linen'
+    swatch: '#DFD3B9',
+    swatchCSS: 'background-color: #E7DCC5; background-image: repeating-linear-gradient(90deg, rgba(74,88,73,0.48) 0 1px, transparent 1px 5px);',
+    description: 'Crisp slate ticks on stone parchment'
   },
   charcoal: {
     id: 'charcoal',
     label: 'Charcoal Tissue',
     shortLabel: 'Charcoal',
-    swatch: '#2F332E',
-    swatchCSS: 'background-color: #2F332E;',
+    swatch: '#2B2F2A',
+    swatchCSS: 'background-color: #2B2F2A;',
     description: 'Matte smoky archival tissue'
   },
   bare: {
@@ -203,75 +203,75 @@ export const RIBBON_ORDER = [
 export const RIBBON_STYLES = {
   ballet: {
     id: 'ballet',
-    label: 'Ballet Pink Satin',
-    shortLabel: 'Ballet Satin',
-    swatch: '#E8B2BE',
-    swatchCSS: 'background-color: #E8B2BE;',
-    main: '#E8B2BE',
-    dark: '#C48494',
-    deep: '#9F6272',
-    light: '#F9E3E8',
-    edge: '#A36575'
+    label: 'Ballet Pink Silk',
+    shortLabel: 'Ballet Silk',
+    swatch: '#D3929F',
+    swatchCSS: 'background-color: #D3929F; background-image: repeating-linear-gradient(0deg, rgba(112,56,68,0.14) 0 1px, transparent 1px 3px);',
+    main: '#D3929F',
+    dark: '#AF6E7C',
+    deep: '#884B59',
+    light: '#E3B2BC',
+    edge: '#824653'
   },
   burgundy: {
     id: 'burgundy',
     label: 'Burgundy Velvet',
     shortLabel: 'Burgundy',
-    swatch: '#6E232D',
-    swatchCSS: 'background-color: #6E232D;',
-    main: '#6E232D',
-    dark: '#4D141C',
-    deep: '#380C12',
-    light: '#933D49',
-    edge: '#380C12'
+    swatch: '#64222B',
+    swatchCSS: 'background-color: #64222B;',
+    main: '#64222B',
+    dark: '#48151C',
+    deep: '#310B11',
+    light: '#7E353F',
+    edge: '#2C0A0F'
   },
   olive: {
     id: 'olive',
-    label: 'Olive Silk',
+    label: 'Olive Grosgrain',
     shortLabel: 'Olive Silk',
-    swatch: '#617259',
-    swatchCSS: 'background-color: #617259;',
-    main: '#617259',
-    dark: '#465440',
-    deep: '#34402F',
-    light: '#86997D',
-    edge: '#34402F'
+    swatch: '#586A50',
+    swatchCSS: 'background-color: #586A50; background-image: repeating-linear-gradient(0deg, rgba(28,36,24,0.18) 0 1px, transparent 1px 3px);',
+    main: '#586A50',
+    dark: '#3F4E38',
+    deep: '#2B3626',
+    light: '#728669',
+    edge: '#2D3828'
   },
   twine: {
     id: 'twine',
     label: 'Raw Twine',
     shortLabel: 'Raw Twine',
-    swatch: '#A68C64',
-    swatchCSS: 'background-color: #A68C64;',
-    main: '#A88E66',
-    dark: '#7E6745',
-    deep: '#5E4B2E',
-    light: '#CCBA97',
-    edge: '#5E4B2E'
+    swatch: '#9B8058',
+    swatchCSS: 'background-color: #9B8058;',
+    main: '#9B8058',
+    dark: '#755D3A',
+    deep: '#534025',
+    light: '#B9A179',
+    edge: '#4F3C22'
   },
   organza: {
     id: 'organza',
     label: 'Sheer Organza',
     shortLabel: 'Organza',
-    swatch: '#EFE8DA',
-    swatchCSS: 'background-color: #EFE8DA; border-style: dashed;',
-    main: '#F4EFE4',
-    dark: '#DDD4C3',
-    deep: '#C7BCA8',
-    light: '#FFFFFF',
-    edge: '#BEB29C'
+    swatch: '#EAE2D2',
+    swatchCSS: 'background-color: #EAE2D2; border-style: dashed;',
+    main: '#ECE5D6',
+    dark: '#CFC4B0',
+    deep: '#B3A690',
+    light: '#F7F3EA',
+    edge: '#9C8F79'
   },
   ginghamRibbon: {
     id: 'ginghamRibbon',
     label: 'Gingham Ribbon',
     shortLabel: 'Gingham',
-    swatch: '#C96D59',
-    swatchCSS: 'background-color: #F7F2E8; background-image: repeating-linear-gradient(0deg, rgba(184,93,67,0.45) 0 3px, transparent 3px 6px), repeating-linear-gradient(90deg, rgba(184,93,67,0.45) 0 3px, transparent 3px 6px);',
-    main: '#C96D59',
-    dark: '#A44D3B',
-    deep: '#7E3526',
-    light: '#F7F2E8',
-    edge: '#8C3F2F'
+    swatch: '#BE6450',
+    swatchCSS: 'background-color: #F1E9DA; background-image: repeating-linear-gradient(0deg, rgba(168,78,58,0.52) 0 3px, transparent 3px 6px), repeating-linear-gradient(90deg, rgba(168,78,58,0.52) 0 3px, transparent 3px 6px);',
+    main: '#BE6450',
+    dark: '#964534',
+    deep: '#6F2F21',
+    light: '#F1E9DA',
+    edge: '#7A3527'
   }
 };
 
@@ -444,221 +444,323 @@ export function arrangeBouquet(stems, catalog) {
 }
 
 /**
+ * Deterministic seamless botanical paper fiber & fleck texture markup (zero <circle> tags).
+ */
+function buildPaperGrainMarkup(darkHex, lightHex, { density = 26, tile = 44, seed = 13, hairOpacity = 0.2, speckOpacity = 0.28 } = {}) {
+  const parts = [];
+  for (let i = 0; i < density; i++) {
+    const x = (((seededSigned(seed + i, 2) + 1) * 0.5) * (tile - 4) + 2).toFixed(1);
+    const y = (((seededSigned(seed + i, 5) + 1) * 0.5) * (tile - 4) + 2).toFixed(1);
+    const dx = (seededSigned(seed + i, 7) * 3.8).toFixed(1);
+    const dy = (seededSigned(seed + i, 11) * 2.2).toFixed(1);
+    const nx = Number(x);
+    const ny = Number(y);
+    if (i % 3 === 0) {
+      parts.push(`<path d="M${x} ${y} l${dx} ${dy}" stroke="${lightHex}" stroke-width="0.6" stroke-linecap="round" opacity="${(hairOpacity * 0.9).toFixed(2)}"/>`);
+    } else if (i % 2 === 0) {
+      parts.push(`<path d="M${x} ${y} q${(Number(dx) * 0.5).toFixed(1)} ${(Number(dy) * 0.8).toFixed(1)} ${dx} ${dy}" stroke="${darkHex}" stroke-width="0.65" stroke-linecap="round" fill="none" opacity="${hairOpacity.toFixed(2)}"/>`);
+    } else {
+      parts.push(`<path d="M${nx.toFixed(1)} ${ny.toFixed(1)} l1.1 -0.3 l0.4 0.9 l-1.1 0.4 z" fill="${darkHex}" opacity="${speckOpacity.toFixed(2)}"/>`);
+    }
+  }
+  return parts.join('');
+}
+
+/**
  * Build paper <defs> (gradients + native SVG <pattern> textures) scoped by suffix ('back' | 'front')
  * so back and front wrap layers never collide on IDs.
  */
 function buildWrapTheme(wrapId, layerSuffix) {
   const s = layerSuffix;
   switch (wrapId) {
-    case 'linen':
+    case 'linen': {
+      const grain = buildPaperGrainMarkup('#6E5D40', '#FBF6EA', { density: 20, tile: 48, seed: 21, hairOpacity: 0.16, speckOpacity: 0.2 });
       return {
         backFill: `url(#linen-base-${s})`,
         patternOverlay: `url(#linen-pat-${s})`,
         leftFill: `url(#linen-flap-l-${s})`,
         rightFill: `url(#linen-flap-r-${s})`,
-        pocketColor: 'rgba(136, 122, 95, 0.22)',
-        strokeColor: '#BDB298',
-        creaseLine: '#B5A88C',
-        rimHighlight: '#FFFDF7',
+        skirtFill: `url(#linen-flap-l-${s})`,
+        pocketTop: 'rgba(62, 52, 36, 0.24)',
+        pocketDeep: 'rgba(42, 34, 22, 0.62)',
+        strokeColor: '#8B7957',
+        creaseLine: '#7C6B4B',
+        creaseRidge: '#F8F2E2',
+        rimHighlight: '#FAF4E6',
+        tissueFill: '#F7F1E2',
+        tissueShade: '#DDD1B8',
+        tissueEdge: '#AEA082',
         defs: `
-          <pattern id="linen-pat-${s}" width="8" height="8" patternUnits="userSpaceOnUse">
-            <path d="M 0 2 L 8 2 M 0 6 L 8 6 M 2 0 L 2 8 M 6 0 L 6 8" stroke="#C8BD9F" stroke-width="0.55" opacity="0.5"/>
+          <pattern id="linen-pat-${s}" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M0 3H48M0 9H48M0 15H48M0 21H48M0 27H48M0 33H48M0 39H48M0 45H48" stroke="#7E6C4D" stroke-width="0.55" opacity="0.24"/>
+            <path d="M3 0V48M9 0V48M15 0V48M21 0V48M27 0V48M33 0V48M39 0V48M45 0V48" stroke="#6E5D40" stroke-width="0.5" opacity="0.22"/>
+            <path d="M6 0V48M18 0V48M30 0V48M42 0V48M0 12H48M0 36H48" stroke="#F8F3E6" stroke-width="0.5" opacity="0.34"/>
+            <path d="M11 9h7M28 21h9M7 33h6M33 45h8" stroke="#6A583C" stroke-width="1" stroke-linecap="round" opacity="0.22"/>
+            ${grain}
           </pattern>
           <linearGradient id="linen-base-${s}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ECE5D3" />
-            <stop offset="58%" stop-color="#DFD6BF" />
-            <stop offset="100%" stop-color="#CCC1A5" />
+            <stop offset="0%" stop-color="#DFD2B7" />
+            <stop offset="56%" stop-color="#CBB996" />
+            <stop offset="100%" stop-color="#B09A73" />
           </linearGradient>
           <linearGradient id="linen-flap-l-${s}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#F1EBDC" />
-            <stop offset="100%" stop-color="#D8CEB6" />
+            <stop offset="0%" stop-color="#DFD1B5" />
+            <stop offset="100%" stop-color="#B5A079" />
           </linearGradient>
           <linearGradient id="linen-flap-r-${s}" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#FAF6EC" />
-            <stop offset="60%" stop-color="#E7DFCB" />
-            <stop offset="100%" stop-color="#D2C7AE" />
+            <stop offset="0%" stop-color="#EDE3CD" />
+            <stop offset="58%" stop-color="#D4C4A3" />
+            <stop offset="100%" stop-color="#B5A079" />
           </linearGradient>
         `
       };
+    }
 
-    case 'gingham':
+    case 'gingham': {
+      const grain = buildPaperGrainMarkup('#4A5C48', '#FAF6EB', { density: 18, tile: 42, seed: 34, hairOpacity: 0.14, speckOpacity: 0.16 });
       return {
         backFill: `url(#gingham-base-${s})`,
         patternOverlay: `url(#gingham-pat-${s})`,
-        leftFill: `url(#gingham-base-${s})`,
+        leftFill: `url(#gingham-flap-l-${s})`,
         rightFill: `url(#gingham-base-${s})`,
-        pocketColor: 'rgba(62, 86, 65, 0.2)',
-        strokeColor: '#9FB099',
-        creaseLine: '#7E9178',
-        rimHighlight: '#FFFDF9',
+        skirtFill: `url(#gingham-flap-l-${s})`,
+        pocketTop: 'rgba(38, 54, 41, 0.28)',
+        pocketDeep: 'rgba(24, 38, 28, 0.64)',
+        strokeColor: '#697F68',
+        creaseLine: '#516952',
+        creaseRidge: '#FAF6EB',
+        rimHighlight: '#FAF5E8',
+        tissueFill: '#FAF4E7',
+        tissueShade: '#DFD5BE',
+        tissueEdge: '#9AA892',
         defs: `
-          <pattern id="gingham-pat-${s}" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="18" height="18" fill="none" />
-            <rect x="0" y="0" width="9" height="18" fill="#6D8B6F" fill-opacity="0.22" />
-            <rect x="0" y="0" width="18" height="9" fill="#6D8B6F" fill-opacity="0.22" />
+          <pattern id="gingham-pat-${s}" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(44)">
+            <rect width="22" height="22" fill="none" />
+            <rect x="0" y="0" width="11" height="22" fill="#5F7E62" fill-opacity="0.32" />
+            <rect x="0" y="0" width="22" height="11" fill="#5F7E62" fill-opacity="0.32" />
+            <path d="M0 3H22M0 7H22M3 0V22M7 0V22" stroke="#3F5B42" stroke-width="0.45" opacity="0.28"/>
+            <path d="M14 0V22M18 0V22M0 14H22M0 18H22" stroke="#FCF8EE" stroke-width="0.45" opacity="0.32"/>
+            ${grain}
           </pattern>
           <linearGradient id="gingham-base-${s}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#FAF6EE" />
-            <stop offset="68%" stop-color="#F2ECE0" />
-            <stop offset="100%" stop-color="#E2DAC8" />
+            <stop offset="0%" stop-color="#F1E9D6" />
+            <stop offset="66%" stop-color="#DFD4BA" />
+            <stop offset="100%" stop-color="#C5B698" />
+          </linearGradient>
+          <linearGradient id="gingham-flap-l-${s}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#E5DBC4" />
+            <stop offset="100%" stop-color="#BFAF90" />
           </linearGradient>
         `
       };
+    }
 
-    case 'polka':
+    case 'polka': {
+      const grain = buildPaperGrainMarkup('#7C4C55', '#FCF6F1', { density: 18, tile: 42, seed: 55, hairOpacity: 0.14, speckOpacity: 0.16 });
       return {
         backFill: `url(#polka-base-${s})`,
         patternOverlay: `url(#polka-pat-${s})`,
         leftFill: `url(#polka-base-${s})`,
         rightFill: `url(#polka-flap-r-${s})`,
-        pocketColor: 'rgba(154, 102, 110, 0.2)',
-        strokeColor: '#D6B1B7',
-        creaseLine: '#C69BA2',
-        rimHighlight: '#FFF9FA',
+        skirtFill: `url(#polka-base-${s})`,
+        pocketTop: 'rgba(110, 62, 71, 0.28)',
+        pocketDeep: 'rgba(68, 34, 41, 0.62)',
+        strokeColor: '#A97882',
+        creaseLine: '#8F5E68',
+        creaseRidge: '#FDF5F2',
+        rimHighlight: '#FCF6F3',
+        tissueFill: '#FCF3F3',
+        tissueShade: '#E6CDD1',
+        tissueEdge: '#BA8B94',
         defs: `
-          <pattern id="polka-pat-${s}" width="26" height="26" patternUnits="userSpaceOnUse">
-            <path d="M 6.5 4 C 8.1 4, 9.2 5.1, 9.1 6.6 C 9.0 8.1, 7.9 9.1, 6.4 9.0 C 4.9 8.9, 3.9 7.8, 4.0 6.3 C 4.1 4.9, 5.1 4.0, 6.5 4 Z" fill="#FFFDF8" fill-opacity="0.78"/>
-            <path d="M 19.6 17 C 21.1 17.1, 22.1 18.1, 22.0 19.6 C 21.9 21.1, 20.8 22.0, 19.3 21.9 C 17.8 21.8, 16.9 20.7, 17.0 19.2 C 17.1 17.8, 18.2 16.9, 19.6 17 Z" fill="#FFFDF8" fill-opacity="0.72"/>
+          <pattern id="polka-pat-${s}" width="28" height="28" patternUnits="userSpaceOnUse">
+            <path d="M 7.2 4.3 C 8.9 4.2, 10.1 5.4, 10.0 7.0 C 9.9 8.6, 8.7 9.7, 7.0 9.6 C 5.4 9.5, 4.3 8.3, 4.4 6.7 C 4.5 5.2, 5.7 4.3, 7.2 4.3 Z" fill="#FCF7EE" fill-opacity="0.82"/>
+            <path d="M 21.1 18.2 C 22.8 18.3, 23.9 19.4, 23.8 21.0 C 23.7 22.6, 22.5 23.7, 20.8 23.6 C 19.2 23.5, 18.1 22.3, 18.2 20.7 C 18.3 19.2, 19.5 18.2, 21.1 18.2 Z" fill="#FCF7EE" fill-opacity="0.78"/>
+            ${grain}
           </pattern>
           <linearGradient id="polka-base-${s}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#F5DFE2" />
-            <stop offset="65%" stop-color="#ECD0D4" />
-            <stop offset="100%" stop-color="#DFBAC0" />
+            <stop offset="0%" stop-color="#DFB4BD" />
+            <stop offset="62%" stop-color="#CB96A1" />
+            <stop offset="100%" stop-color="#B07783" />
           </linearGradient>
           <linearGradient id="polka-flap-r-${s}" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#F7E4E7" />
-            <stop offset="65%" stop-color="#EED4D8" />
-            <stop offset="100%" stop-color="#DFBCC2" />
+            <stop offset="0%" stop-color="#E7C2C9" />
+            <stop offset="64%" stop-color="#D29FA9" />
+            <stop offset="100%" stop-color="#B67D89" />
           </linearGradient>
         `
       };
+    }
 
-    case 'newsprint':
+    case 'newsprint': {
+      const grain = buildPaperGrainMarkup('#534B3E', '#F8F2E4', { density: 26, tile: 48, seed: 71, hairOpacity: 0.16, speckOpacity: 0.22 });
       return {
         backFill: `url(#news-base-${s})`,
         patternOverlay: `url(#news-pat-${s})`,
         leftFill: `url(#news-base-${s})`,
         rightFill: `url(#news-flap-r-${s})`,
-        pocketColor: 'rgba(84, 78, 68, 0.22)',
-        strokeColor: '#C5BCAA',
-        creaseLine: '#B4AA96',
-        rimHighlight: '#F9F5EA',
+        skirtFill: `url(#news-base-${s})`,
+        pocketTop: 'rgba(54, 49, 40, 0.28)',
+        pocketDeep: 'rgba(36, 32, 25, 0.65)',
+        strokeColor: '#91856F',
+        creaseLine: '#7E725C',
+        creaseRidge: '#F7F1E2',
+        rimHighlight: '#F7F1E3',
+        tissueFill: '#F5EFE0',
+        tissueShade: '#DDD1B7',
+        tissueEdge: '#A3977F',
         defs: `
-          <pattern id="news-pat-${s}" width="54" height="58" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
-            <rect width="54" height="58" fill="none"/>
-            <!-- Editorial Column Rules & Faint Typography Lines -->
-            <path d="M 3 5 H 24 M 3 9 H 22 M 3 13 H 25 M 3 17 H 19 M 3 23 H 24 M 3 27 H 21 M 3 31 H 24 M 3 35 H 16" stroke="#4D4A43" stroke-width="0.9" opacity="0.16"/>
-            <path d="M 29 5 H 51 M 29 9 H 48 M 29 13 H 50 M 29 17 H 44 M 29 41 H 50 M 29 45 H 46 M 29 49 H 51 M 29 53 H 42" stroke="#4D4A43" stroke-width="0.9" opacity="0.15"/>
-            <path d="M 26.5 3 V 55 M 3 20 H 25 M 29 21 H 51" stroke="#4D4A43" stroke-width="0.5" opacity="0.18"/>
-            <!-- Delicate Botanical Engraving Motif -->
-            <path d="M 39 36 C 39 30, 41 26, 44 23 M 40 31 C 36 30, 35 28, 37 26 C 39 27, 40 29, 40 31 Z M 41 28 C 44 27, 46 29, 44 31 C 42 31, 41 30, 41 28 Z" fill="none" stroke="#3E5641" stroke-width="0.7" opacity="0.22"/>
-            <path d="M 12 52 C 13 46, 15 43, 18 40 M 14 47 C 10 46, 9 44, 11 42 C 13 43, 14 45, 14 47 Z" fill="none" stroke="#4D4A43" stroke-width="0.7" opacity="0.18"/>
+          <pattern id="news-pat-${s}" width="56" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(-9)">
+            <rect width="56" height="60" fill="none"/>
+            <!-- Masthead & Column Borders -->
+            <path d="M2 3.5H54M2 5.2H54M28 7V58M2 22.5H26M30 23.5H54" stroke="#36322B" stroke-width="0.65" opacity="0.34"/>
+            <!-- Crisp Condensed Letterpress Copy Columns -->
+            <path d="M2.5 8.5H25M2.5 11.5H22.5M2.5 14.5H25.5M2.5 17.5H24M2.5 20H18" stroke="#3D3931" stroke-width="1.05" opacity="0.32"/>
+            <path d="M2.5 26H25M2.5 29H23M2.5 32H25M2.5 35H20M2.5 38H24.5M2.5 41H16" stroke="#3D3931" stroke-width="0.95" opacity="0.3"/>
+            <path d="M30.5 8.5H53.5M30.5 11.5H50M30.5 14.5H53M30.5 17.5H46M30.5 20.5H52" stroke="#3D3931" stroke-width="1.05" opacity="0.32"/>
+            <path d="M30.5 42H53M30.5 45H48.5M30.5 48H53.5M30.5 51H46M30.5 54H51" stroke="#3D3931" stroke-width="0.95" opacity="0.3"/>
+            <!-- Fine Botanical Vignette Engraving -->
+            <path d="M41 39C41 32 43 28 46 25M42 34C38 33 36 30 39 28C41 29 42 31 42 34ZM43 30C46 29 48 31 46 33C44 33 43 32 43 30Z" fill="none" stroke="#344B37" stroke-width="0.85" opacity="0.38"/>
+            <path d="M11 56C12 49 15 46 18 43M13 51C9 50 8 47 10 45C12 46 13 48 13 51Z" fill="none" stroke="#3D3931" stroke-width="0.8" opacity="0.3"/>
+            ${grain}
           </pattern>
           <linearGradient id="news-base-${s}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#EFE8D9" />
-            <stop offset="60%" stop-color="#E6DEC9" />
-            <stop offset="100%" stop-color="#D4C9B1" />
+            <stop offset="0%" stop-color="#E3D8BF" />
+            <stop offset="58%" stop-color="#D1C2A3" />
+            <stop offset="100%" stop-color="#B6A37E" />
           </linearGradient>
           <linearGradient id="news-flap-r-${s}" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#F5EFE2" />
-            <stop offset="60%" stop-color="#EAE1CE" />
-            <stop offset="100%" stop-color="#D7CCB5" />
+            <stop offset="0%" stop-color="#ECE2CC" />
+            <stop offset="58%" stop-color="#D9CAA9" />
+            <stop offset="100%" stop-color="#B9A581" />
           </linearGradient>
         `
       };
+    }
 
-    case 'pinstripe':
+    case 'pinstripe': {
+      const grain = buildPaperGrainMarkup('#686B5E', '#FAF6EC', { density: 18, tile: 44, seed: 83, hairOpacity: 0.14, speckOpacity: 0.16 });
       return {
         backFill: `url(#pin-base-${s})`,
         patternOverlay: `url(#pin-pat-${s})`,
         leftFill: `url(#pin-base-${s})`,
         rightFill: `url(#pin-flap-r-${s})`,
-        pocketColor: 'rgba(110, 112, 102, 0.2)',
-        strokeColor: '#C8C2B3',
-        creaseLine: '#B5AEA0',
-        rimHighlight: '#FFFFFF',
+        skirtFill: `url(#pin-base-${s})`,
+        pocketTop: 'rgba(66, 71, 61, 0.24)',
+        pocketDeep: 'rgba(42, 46, 39, 0.6)',
+        strokeColor: '#979180',
+        creaseLine: '#807B6B',
+        creaseRidge: '#FCF9F2',
+        rimHighlight: '#FCF9F1',
+        tissueFill: '#FAF6EB',
+        tissueShade: '#E0D8C4',
+        tissueEdge: '#ACA592',
         defs: `
-          <pattern id="pin-pat-${s}" width="11" height="24" patternUnits="userSpaceOnUse">
-            <path d="M 2 0 V 24" stroke="#7E867B" stroke-width="0.85" opacity="0.34"/>
-            <path d="M 4.2 0 V 24" stroke="#A6ABA0" stroke-width="0.5" opacity="0.25"/>
+          <pattern id="pin-pat-${s}" width="22" height="44" patternUnits="userSpaceOnUse">
+            <path d="M3 0V44M14 0V44" stroke="#4D5A4B" stroke-width="1" opacity="0.48"/>
+            <path d="M5.5 0V44M16.5 0V44" stroke="#7A8375" stroke-width="0.6" opacity="0.34"/>
+            <path d="M0 11H22M0 33H22" stroke="#F8F4E9" stroke-width="0.4" opacity="0.3"/>
+            ${grain}
           </pattern>
           <linearGradient id="pin-base-${s}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#F6F2E8" />
-            <stop offset="65%" stop-color="#ECE7D9" />
-            <stop offset="100%" stop-color="#DDD6C5" />
+            <stop offset="0%" stop-color="#EAE1CC" />
+            <stop offset="62%" stop-color="#D7CAAF" />
+            <stop offset="100%" stop-color="#BDAD8D" />
           </linearGradient>
           <linearGradient id="pin-flap-r-${s}" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#FAF7F0" />
-            <stop offset="65%" stop-color="#F1ECE0" />
-            <stop offset="100%" stop-color="#DFD8C6" />
+            <stop offset="0%" stop-color="#F2EBDA" />
+            <stop offset="62%" stop-color="#DFD3B9" />
+            <stop offset="100%" stop-color="#C0B091" />
           </linearGradient>
         `
       };
+    }
 
-    case 'charcoal':
+    case 'charcoal': {
+      const grain = buildPaperGrainMarkup('#101310', '#7E8879', { density: 30, tile: 46, seed: 97, hairOpacity: 0.24, speckOpacity: 0.28 });
       return {
         backFill: `url(#char-base-${s})`,
-        patternOverlay: '',
+        patternOverlay: `url(#char-pat-${s})`,
         leftFill: `url(#char-flap-l-${s})`,
         rightFill: `url(#char-flap-r-${s})`,
-        pocketColor: 'rgba(12, 14, 12, 0.42)',
-        strokeColor: '#1B1E1A',
-        creaseLine: '#151814',
-        rimHighlight: '#646D61',
+        skirtFill: `url(#char-flap-l-${s})`,
+        pocketTop: 'rgba(8, 10, 8, 0.5)',
+        pocketDeep: 'rgba(5, 7, 5, 0.88)',
+        strokeColor: '#4E564B',
+        creaseLine: '#111410',
+        creaseRidge: '#788274',
+        rimHighlight: '#909B8A',
+        tissueFill: '#F2ECE0',
+        tissueShade: '#D3C9B3',
+        tissueEdge: '#978E7A',
         defs: `
+          <pattern id="char-pat-${s}" width="46" height="46" patternUnits="userSpaceOnUse">
+            <path d="M0 15L46 14M0 36L46 37" stroke="#687264" stroke-width="0.4" opacity="0.16"/>
+            ${grain}
+          </pattern>
           <linearGradient id="char-base-${s}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#363B35" />
-            <stop offset="60%" stop-color="#282C27" />
-            <stop offset="100%" stop-color="#1D201C" />
+            <stop offset="0%" stop-color="#3E443C" />
+            <stop offset="56%" stop-color="#292D27" />
+            <stop offset="100%" stop-color="#191C18" />
           </linearGradient>
           <linearGradient id="char-flap-l-${s}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#3C423A" />
-            <stop offset="100%" stop-color="#252924" />
+            <stop offset="0%" stop-color="#42493F" />
+            <stop offset="100%" stop-color="#21251F" />
           </linearGradient>
           <linearGradient id="char-flap-r-${s}" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#474E44" />
-            <stop offset="65%" stop-color="#2F342E" />
-            <stop offset="100%" stop-color="#1E221D" />
+            <stop offset="0%" stop-color="#4F574B" />
+            <stop offset="60%" stop-color="#2F352E" />
+            <stop offset="100%" stop-color="#1C201B" />
           </linearGradient>
         `
       };
+    }
 
     case 'kraft':
-    default:
+    default: {
+      const grain = buildPaperGrainMarkup('#463018', '#F2E2C4', { density: 42, tile: 44, seed: 11, hairOpacity: 0.28, speckOpacity: 0.4 });
       return {
         backFill: `url(#kraft-base-${s})`,
         patternOverlay: `url(#kraft-pat-${s})`,
         leftFill: `url(#kraft-flap-l-${s})`,
         rightFill: `url(#kraft-flap-r-${s})`,
-        pocketColor: 'rgba(104, 80, 48, 0.25)',
-        strokeColor: '#9A7D56',
-        creaseLine: '#8D714B',
-        rimHighlight: '#EFE1C6',
+        skirtFill: `url(#kraft-flap-l-${s})`,
+        pocketTop: 'rgba(58, 39, 17, 0.34)',
+        pocketDeep: 'rgba(36, 22, 9, 0.72)',
+        strokeColor: '#6D4F2D',
+        creaseLine: '#5E4121',
+        creaseRidge: '#EED6B0',
+        rimHighlight: '#F4E3C5',
+        tissueFill: '#F7F1E4',
+        tissueShade: '#DDD1B8',
+        tissueEdge: '#A69375',
         defs: `
-          <pattern id="kraft-pat-${s}" width="32" height="32" patternUnits="userSpaceOnUse">
-            <path d="M 5 7 L 7 8 M 19 4 L 20 6 M 26 17 L 28 16 M 11 23 L 13 24 M 22 28 L 24 27" stroke="#7A5F3B" stroke-width="0.7" stroke-linecap="round" opacity="0.22"/>
+          <pattern id="kraft-pat-${s}" width="44" height="44" patternUnits="userSpaceOnUse">
+            <path d="M0 11L44 9M0 24L44 23M0 37L44 35" stroke="#53391D" stroke-width="0.45" opacity="0.18"/>
+            ${grain}
           </pattern>
           <linearGradient id="kraft-base-${s}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#D1BA95" />
-            <stop offset="60%" stop-color="#BD9F76" />
-            <stop offset="100%" stop-color="#A3855C" />
+            <stop offset="0%" stop-color="#CBA879" />
+            <stop offset="56%" stop-color="#AF8654" />
+            <stop offset="100%" stop-color="#876136" />
           </linearGradient>
           <linearGradient id="kraft-flap-l-${s}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#D6BF99" />
-            <stop offset="100%" stop-color="#B5976E" />
+            <stop offset="0%" stop-color="#C49E6C" />
+            <stop offset="100%" stop-color="#926C3F" />
           </linearGradient>
           <linearGradient id="kraft-flap-r-${s}" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#E1CBA8" />
-            <stop offset="65%" stop-color="#C8AD84" />
-            <stop offset="100%" stop-color="#A88B62" />
+            <stop offset="0%" stop-color="#D9BA8E" />
+            <stop offset="56%" stop-color="#BA9260" />
+            <stop offset="100%" stop-color="#8C6539" />
           </linearGradient>
         `
       };
+    }
   }
 }
 
 /**
- * Render Back Collar + Shaded Inner Pocket behind all stems (z-index: 2).
+ * Render Crinkled Back Collar + Pleated Inner Tissue Collar + Deep Directional Pocket behind stems.
  */
 export function renderWrapBackSVG(wrapId = 'kraft') {
   if (wrapId === 'bare') {
@@ -667,40 +769,62 @@ export function renderWrapBackSVG(wrapId = 'kraft') {
 
   const theme = buildWrapTheme(wrapId, 'back');
 
-  // Softly crinkled / organic scalloped upper paper silhouette
+  // Crisp hand-folded asymmetric paper collar tapering into the pinched waist (188..252)
   const backCollarPath =
-    'M 76 238 C 94 202, 126 172, 160 166 C 182 162, 202 178, 222 176 C 242 174, 266 158, 290 165 C 322 174, 348 202, 366 236 C 344 306, 308 380, 274 448 L 168 448 C 134 382, 98 308, 76 238 Z';
+    'M 64 238 L 136 154 Q 140 150, 146 153 L 216 184 L 296 148 Q 302 145, 307 150 L 374 232 C 344 306, 294 382, 254 446 L 186 446 C 146 384, 94 308, 64 238 Z';
 
-  // Inner pocket depth crescent behind the flowers
+  // Softly pleated angular inner tissue collar sitting quietly behind stems without hard dome halos
+  const tissueLeft =
+    'M 66 248 L 90 184 L 106 164 Q 109 160, 114 163 L 154 192 L 194 352 L 104 312 Z';
+  const tissueMidLeft =
+    'M 122 222 L 166 156 Q 170 150, 176 154 L 214 182 L 240 368 L 162 354 Z';
+  const tissueRight =
+    'M 228 202 L 284 159 Q 290 154, 296 158 L 346 198 L 368 232 L 320 322 L 236 356 Z';
+
+  // Deep directional pocket hollow behind stems descending to pinched tie point
   const innerPocketPath =
-    'M 118 258 C 154 236, 286 236, 322 258 C 302 328, 276 392, 256 446 L 184 446 C 164 392, 138 328, 118 258 Z';
+    'M 94 252 C 142 222, 298 222, 346 252 C 314 326, 274 390, 250 446 L 190 446 C 166 390, 126 326, 94 252 Z';
 
   return `
     <svg viewBox="0 0 440 540" class="wrap-svg wrap-back-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         ${theme.defs}
-        <linearGradient id="pocket-depth-grad-back" x1="50%" y1="0%" x2="50%" y2="100%">
-          <stop offset="0%" stop-color="${theme.pocketColor}" stop-opacity="0.2" />
-          <stop offset="55%" stop-color="${theme.pocketColor}" stop-opacity="0.72" />
-          <stop offset="100%" stop-color="${theme.pocketColor}" stop-opacity="0.95" />
+        <linearGradient id="tissue-grad-back" x1="15%" y1="0%" x2="85%" y2="100%">
+          <stop offset="0%" stop-color="${theme.tissueFill}" stop-opacity="0.92" />
+          <stop offset="65%" stop-color="${theme.tissueShade}" stop-opacity="0.88" />
+          <stop offset="100%" stop-color="${theme.tissueEdge}" stop-opacity="0.72" />
+        </linearGradient>
+        <linearGradient id="pocket-depth-grad-back" x1="20%" y1="0%" x2="85%" y2="100%">
+          <stop offset="0%" stop-color="${theme.pocketTop}" />
+          <stop offset="46%" stop-color="${theme.pocketDeep}" stop-opacity="0.74" />
+          <stop offset="100%" stop-color="${theme.pocketDeep}" stop-opacity="0.96" />
         </linearGradient>
       </defs>
 
-      <!-- (a) Softly Crinkled Back Paper Collar -->
-      <path d="${backCollarPath}" fill="${theme.backFill}" stroke="${theme.strokeColor}" stroke-opacity="0.45" stroke-width="1" stroke-linejoin="round"/>
+      <!-- (a) Hand-Folded Back Paper Collar -->
+      <path d="${backCollarPath}" fill="${theme.backFill}" stroke="${theme.strokeColor}" stroke-opacity="0.24" stroke-width="0.65" stroke-linejoin="round"/>
       ${theme.patternOverlay ? `<path d="${backCollarPath}" fill="${theme.patternOverlay}"/>` : ''}
+      <!-- Subtle Folded Top Edge Light + Vertical Pleat Creases -->
+      <path d="M 67 235 L 137 155 Q 141 151, 146 154 L 216 184" fill="none" stroke="${theme.rimHighlight}" stroke-width="1.05" stroke-linecap="round" opacity="0.48"/>
+      <path d="M 142 156 C 160 238, 180 340, 198 442 M 300 153 C 282 238, 260 340, 242 442" fill="none" stroke="${theme.creaseLine}" stroke-width="1.05" opacity="0.38"/>
+      <path d="M 144 157 C 162 239, 182 341, 200 443" fill="none" stroke="${theme.creaseRidge}" stroke-width="0.85" opacity="0.4"/>
 
-      <!-- Gentle Ruffle & Paper Pleat Lines -->
-      <path d="M 152 172 C 168 242, 186 338, 200 442 M 292 170 C 274 242, 256 338, 242 442 M 222 178 C 222 252, 221 344, 220 442" fill="none" stroke="${theme.creaseLine}" stroke-width="0.9" opacity="0.35"/>
+      <!-- (b) Softly Pleated Inner Tissue-Paper Collar (Halo-Free) -->
+      <path d="${tissueLeft}" fill="url(#tissue-grad-back)" fill-opacity="0.84" stroke="${theme.tissueEdge}" stroke-opacity="0.14" stroke-width="0.45" stroke-linejoin="round"/>
+      <path d="${tissueRight}" fill="url(#tissue-grad-back)" fill-opacity="0.82" stroke="${theme.tissueEdge}" stroke-opacity="0.14" stroke-width="0.45" stroke-linejoin="round"/>
+      <path d="${tissueMidLeft}" fill="url(#tissue-grad-back)" fill-opacity="0.86" stroke="${theme.tissueEdge}" stroke-opacity="0.14" stroke-width="0.45" stroke-linejoin="round"/>
+      <!-- Delicate Tissue Pleat Fold Creases -->
+      <path d="M 110 164 C 128 214, 148 274, 166 340 M 172 154 C 182 214, 192 282, 202 362 M 290 159 C 276 218, 260 278, 248 346" fill="none" stroke="${theme.tissueEdge}" stroke-width="0.75" opacity="0.34"/>
+      <path d="M 112 165 C 130 215, 150 275, 168 341 M 174 155 C 184 215, 194 283, 204 363" fill="none" stroke="#FFFFFF" stroke-width="0.65" opacity="0.38"/>
 
-      <!-- (b) Shaded Inner Pocket for 3D Sleeve Depth -->
+      <!-- (c) Deep Directional Pocket Cavity Behind Stems -->
       <path d="${innerPocketPath}" fill="url(#pocket-depth-grad-back)"/>
     </svg>
   `;
 }
 
 /**
- * Render Asymmetric Overlapping Front Fold with Soft Crease Shadow (z-index: 60).
+ * Render Hand-Folded Front Sleeve (Crisp Folded Corners + Tighter Pinched Waist + Flared Skirt).
  */
 export function renderWrapFrontSVG(wrapId = 'kraft') {
   if (wrapId === 'bare') {
@@ -708,83 +832,113 @@ export function renderWrapFrontSVG(wrapId = 'kraft') {
   }
 
   const theme = buildWrapTheme(wrapId, 'front');
-  // Flared inner paper corners tuck the outer leaves inside the sleeve.
-  const liner = 'M 16 244 Q 127 285 218 367 Q 330 276 424 239 C 386 315 306 371 263 444 L 177 444 C 138 377 56 332 16 244 Z';
+  // Crisp folded paper wing tips (~2-3px corner turns) hugging into the waist
+  const liner =
+    'M 28 239 Q 25 234, 30 232 C 62 246, 144 302, 218 362 C 292 300, 376 242, 409 229 Q 414 228, 412 233 C 388 294, 320 368, 252 444 L 188 444 C 122 372, 52 306, 28 239 Z';
+  // Under-fold left flap: crisp fold bevel -> pinched waist (188) -> flared paper skirt bottom (180..254)
   const leftFlapPath =
-    'M 86 266 C 118 292, 152 316, 188 338 C 216 356, 236 372, 252 388 L 238 514 C 218 522, 196 518, 184 508 L 176 446 C 138 394, 104 328, 86 266 Z';
+    'M 74 260 C 112 288, 156 316, 194 342 C 218 358, 234 374, 246 390 L 244 445 L 254 503 C 242 511, 224 515, 206 509 L 180 502 L 188 445 C 144 392, 100 326, 74 260 Z';
+  // Overlapping right front fold: crisp diagonal fold -> tight pinch at waist (188..252) -> flared skirt (180..258)
   const rightFlapPath =
-    'M 356 262 C 322 296, 276 328, 228 358 C 204 373, 188 386, 176 396 L 186 510 C 206 522, 234 522, 252 510 L 264 446 C 302 392, 336 324, 356 262 Z';
+    'M 366 254 C 330 290, 280 326, 226 360 C 204 374, 190 386, 179 396 L 188 445 L 180 504 C 198 513, 216 515, 232 510 L 258 502 L 252 445 C 298 388, 340 320, 366 254 Z';
 
   return `
     <svg viewBox="0 0 440 540" class="wrap-svg wrap-front-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         ${theme.defs}
         <linearGradient id="fold-crease-shadow-front" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="rgba(31, 36, 31, 0)" />
-          <stop offset="55%" stop-color="rgba(31, 36, 31, 0.14)" />
-          <stop offset="100%" stop-color="rgba(31, 36, 31, 0.24)" />
+          <stop offset="0%" stop-color="rgba(22, 25, 21, 0)" />
+          <stop offset="46%" stop-color="rgba(22, 25, 21, 0.25)" />
+          <stop offset="100%" stop-color="rgba(22, 25, 21, 0.4)" />
+        </linearGradient>
+        <linearGradient id="waist-pinch-shadow-front" x1="50%" y1="0%" x2="50%" y2="100%">
+          <stop offset="0%" stop-color="rgba(22, 25, 21, 0)" />
+          <stop offset="50%" stop-color="rgba(22, 25, 21, 0.28)" />
+          <stop offset="100%" stop-color="rgba(22, 25, 21, 0)" />
         </linearGradient>
       </defs>
 
-      <path d="${liner}" fill="${theme.backFill}" stroke="${theme.strokeColor}" stroke-opacity=".4"/>
+      <!-- Crisp Folded Side Liner Wings -->
+      <path d="${liner}" fill="${theme.backFill}" stroke="${theme.strokeColor}" stroke-opacity="0.22" stroke-width="0.65" stroke-linejoin="round"/>
       ${theme.patternOverlay ? `<path d="${liner}" fill="${theme.patternOverlay}"/>` : ''}
-      <!-- Narrow contact shade on stems just inside the folded lip -->
-      <path d="M 89 267 Q 147 310 216 354 Q 304 300 353 262" fill="none" stroke="#1F241F" stroke-opacity=".09" stroke-width="9"/>
-      <path d="M 89 268 Q 147 312 216 356 Q 304 302 353 263" fill="none" stroke="#1F241F" stroke-opacity=".14" stroke-width="4"/>
+      <!-- Subtle Cuff Edge Light + Lip Contact Shadow onto Stems -->
+      <path d="M 31 233 C 56 244, 114 282, 168 322 M 266 322 C 322 280, 378 242, 408 230" fill="none" stroke="${theme.rimHighlight}" stroke-width="0.95" stroke-linecap="round" opacity="0.52"/>
+      <path d="M 78 264 Q 150 314 218 358 Q 298 300 362 256" fill="none" stroke="#1F241F" stroke-opacity="0.16" stroke-width="11"/>
+      <path d="M 80 265 Q 150 316 218 360 Q 298 302 362 257" fill="none" stroke="#1F241F" stroke-opacity="0.25" stroke-width="4.5"/>
+
       <!-- Left Under-Fold Flap -->
-      <path d="${leftFlapPath}" fill="${theme.leftFill}" stroke="${theme.strokeColor}" stroke-opacity="0.45" stroke-width="1" stroke-linejoin="round"/>
+      <path d="${leftFlapPath}" fill="${theme.leftFill}" stroke="${theme.strokeColor}" stroke-opacity="0.24" stroke-width="0.68" stroke-linejoin="round"/>
       ${theme.patternOverlay ? `<path d="${leftFlapPath}" fill="${theme.patternOverlay}"/>` : ''}
+      <path d="M 114 306 C 138 356, 164 400, 190 442 M 88 272 C 118 294, 154 318, 192 344" fill="none" stroke="${theme.creaseLine}" stroke-width="1.05" opacity="0.45"/>
 
-      <!-- Soft Diffused Crease Shadow Cast by Overlapping Right Flap -->
-      <path d="M 346 270 C 308 310, 248 348, 182 398 L 186 448 L 246 442 C 282 390, 318 330, 346 270 Z" fill="url(#fold-crease-shadow-front)" opacity="0.65"/>
+      <!-- Deep Fold Shadow Cast Beneath Overlapping Right Flap -->
+      <path d="M 356 264 C 316 308, 252 348, 182 398 L 190 448 L 246 442 C 288 390, 326 326, 356 264 Z" fill="url(#fold-crease-shadow-front)" opacity="0.88"/>
 
-      <!-- (c) Asymmetric Overlapping Front Fold -->
-      <path d="${rightFlapPath}" fill="${theme.rightFill}" stroke="${theme.strokeColor}" stroke-opacity="0.48" stroke-width="1" stroke-linejoin="round"/>
+      <!-- Asymmetric Overlapping Right Front Flap -->
+      <path d="${rightFlapPath}" fill="${theme.rightFill}" stroke="${theme.strokeColor}" stroke-opacity="0.28" stroke-width="0.7" stroke-linejoin="round"/>
       ${theme.patternOverlay ? `<path d="${rightFlapPath}" fill="${theme.patternOverlay}"/>` : ''}
 
-      <!-- Soft Fold Edge Rim & Pleat Shading -->
-      <path d="M 353 265 C 318 300, 274 331, 228 360 C 206 374, 190 387, 178 396" fill="none" stroke="${theme.rimHighlight}" stroke-width="1.35" stroke-linecap="round" opacity="0.72"/>
-      <path d="M 216 448 C 213 472, 210 494, 208 514 M 242 448 C 242 472, 240 494, 239 512" fill="none" stroke="${theme.creaseLine}" stroke-width="0.9" opacity="0.34"/>
+      <!-- Overlapping Fold Highlight + Parallel Shadow Ridge -->
+      <path d="M 362 258 C 324 294, 276 328, 226 362 C 204 376, 190 388, 181 397" fill="none" stroke="${theme.rimHighlight}" stroke-width="1.4" stroke-linecap="round" opacity="0.75"/>
+      <path d="M 332 296 C 300 346, 272 396, 250 442" fill="none" stroke="${theme.creaseLine}" stroke-width="1.05" opacity="0.4"/>
+      <path d="M 334 297 C 302 347, 274 397, 252 443" fill="none" stroke="${theme.creaseRidge}" stroke-width="0.95" opacity="0.44"/>
+
+      <!-- Tight Waist Pinch Shadow & Fanning Gathered Lower Skirt Pleats -->
+      <path d="M 184 436 Q 220 447 256 436 L 254 456 Q 220 467 186 456 Z" fill="url(#waist-pinch-shadow-front)"/>
+      <path d="M 196 449 C 192 468, 188 486, 185 501 M 212 451 C 210 472, 208 492, 207 509 M 229 451 C 231 472, 232 492, 233 509 M 244 449 C 248 468, 251 486, 253 501" fill="none" stroke="${theme.creaseLine}" stroke-width="1.05" opacity="0.48"/>
+      <path d="M 198 449 C 194 468, 190 486, 187 501 M 214 451 C 212 472, 210 492, 209 509 M 231 451 C 233 472, 234 492, 235 509" fill="none" stroke="${theme.creaseRidge}" stroke-width="0.85" opacity="0.44"/>
     </svg>
   `;
 }
 
 /**
- * Render asymmetric, organic hand-tied bows & ribbons around the waist (y = 445).
+ * Render matte, hand-tied woven fabric bows, grosgrain pleats, and natural twine around (220, 445).
+ * Uses zero <circle> primitives.
  */
 export function renderRibbonSVG(ribbonId = 'ballet', wrapId = 'kraft') {
   const r = Object.hasOwn(RIBBON_STYLES, ribbonId) ? RIBBON_STYLES[ribbonId] : RIBBON_STYLES.ballet;
-  const bandHalfWidth = wrapId === 'bare' ? 21 : 44;
-  const knotShade = `<defs><radialGradient id="knot-shade">
-    <stop stop-color="#1F241F" stop-opacity=".44"/><stop offset="1" stop-color="#1F241F" stop-opacity="0"/>
-  </radialGradient></defs><ellipse cx="222" cy="448" rx="18" ry="12" fill="url(#knot-shade)"/>`;
+  const bandHalfWidth = wrapId === 'bare' ? 20 : 34;
   const leftX = 220 - bandHalfWidth;
   const rightX = 220 + bandHalfWidth;
+
+  // Short cast shadow pressing onto the front wrap directly beneath band, bow loops, knot, and upper tails
+  const castShadowMarkup = `
+    <path d="M ${leftX + 1} 443 Q 220 450 ${rightX - 1} 443 L ${rightX - 1} 457 Q 220 464 ${leftX + 1} 457 Z" fill="#1F241F" fill-opacity="0.24"/>
+    <path d="M 216 451 C 194 434, 166 446, 170 464 C 174 476, 199 472, 218 455 C 238 475, 267 476, 270 461 C 272 444, 246 435, 224 450 Z" fill="#1F241F" fill-opacity="0.18"/>
+    <path d="M 218 454 C 206 474, 192 496, 181 519 L 194 514 L 201 522 C 208 498, 216 476, 221 456 C 228 478, 234 500, 242 526 L 250 519 L 261 525 C 252 498, 240 474, 225 454 Z" fill="#1F241F" fill-opacity="0.14"/>
+  `;
 
   if (ribbonId === 'twine') {
     return `
       <svg viewBox="0 0 440 540" class="wrap-svg ribbon-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <!-- Multi-Strand Wrapped Hemp Twine Around Waist -->
+        <!-- Short Cast Shadow Onto Paper Fold -->
+        <path d="M ${leftX + 1} 442 Q 220 451 ${rightX} 442 L ${rightX - 1} 456 Q 220 464 ${leftX + 2} 456 Z" fill="#1F241F" fill-opacity="0.2"/>
+        <path d="M 215 449 C 188 438, 174 452, 186 465 C 194 473, 209 465, 218 452 C 228 465, 242 474, 251 467 C 264 455, 249 441, 224 449 Z" fill="#1F241F" fill-opacity="0.16"/>
+
+        <!-- Multi-Strand Wrapped Matte Jute Twine -->
         <g fill="none" stroke-linecap="round">
           <path d="M ${leftX} 439 Q 220 445 ${rightX} 439" stroke="${r.dark}" stroke-width="3.2"/>
           <path d="M ${leftX} 444 Q 220 450 ${rightX} 444" stroke="${r.main}" stroke-width="3.4"/>
-          <path d="M ${leftX} 449 Q 220 455 ${rightX} 449" stroke="${r.light}" stroke-width="2.8"/>
-          <path d="M ${leftX} 444 Q 220 450 ${rightX} 444" stroke="${r.deep}" stroke-width="0.9" stroke-dasharray="2.5 4" opacity="0.5"/>
+          <path d="M ${leftX} 449 Q 220 455 ${rightX} 449" stroke="${r.light}" stroke-width="2.6"/>
+          <path d="M ${leftX + 2} 440 Q 220 446 ${rightX - 2} 440 M ${leftX + 4} 445 Q 220 451 ${rightX - 4} 445" stroke="${r.deep}" stroke-width="1" stroke-dasharray="2.2 3.8" opacity="0.62"/>
         </g>
 
-        <!-- Asymmetric Drooping Rustic Twine Loops -->
-        <path d="M 216 446 C 190 434, 174 448, 186 462 C 194 470, 208 462, 217 449" fill="none" stroke="${r.dark}" stroke-width="3.0" stroke-linecap="round"/>
-        <path d="M 216 446 C 192 436, 178 449, 188 460" fill="none" stroke="${r.light}" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/>
-        <path d="M 224 446 C 248 438, 264 452, 250 465 C 242 472, 229 462, 222 449" fill="none" stroke="${r.main}" stroke-width="3.0" stroke-linecap="round"/>
+        <!-- Asymmetric Drooping Rustic Twine Loops + Twist Ply -->
+        <path d="M 216 446 C 190 432, 172 448, 185 463 C 193 472, 208 463, 217 449" fill="none" stroke="${r.main}" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M 216 446 C 190 432, 172 448, 185 463" fill="none" stroke="${r.light}" stroke-width="1.5" stroke-dasharray="2.4 3.4" stroke-linecap="round" opacity="0.88"/>
+        <path d="M 224 446 C 249 437, 265 452, 250 466 C 241 474, 229 463, 222 449" fill="none" stroke="${r.light}" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M 224 446 C 249 437, 265 452, 250 466" fill="none" stroke="${r.deep}" stroke-width="1.2" stroke-dasharray="2 3.8" stroke-linecap="round" opacity="0.62"/>
 
-        <!-- Gently Curving Natural Twine Tails -->
-        <path d="M 218 449 C 206 472, 198 494, 188 516" fill="none" stroke="${r.dark}" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M 222 449 C 234 472, 246 492, 256 510" fill="none" stroke="${r.main}" stroke-width="2.5" stroke-linecap="round"/>
-        <path d="M 188 516 L 185 522 M 188 516 L 191 521 M 256 510 L 259 516 M 256 510 L 253 516" fill="none" stroke="${r.light}" stroke-width="1.2" stroke-linecap="round"/>
+        <!-- Natural Jute Tails with Frayed Cord Tips -->
+        <path d="M 218 449 C 206 472, 198 494, 188 516" fill="none" stroke="${r.main}" stroke-width="3.0" stroke-linecap="round"/>
+        <path d="M 218 449 C 206 472, 198 494, 188 516" fill="none" stroke="${r.light}" stroke-width="1.35" stroke-dasharray="2.5 3.6" opacity="0.86"/>
+        <path d="M 222 449 C 234 472, 246 492, 256 510" fill="none" stroke="${r.light}" stroke-width="2.9" stroke-linecap="round"/>
+        <path d="M 222 449 C 234 472, 246 492, 256 510" fill="none" stroke="${r.deep}" stroke-width="1.1" stroke-dasharray="2 3.8" opacity="0.6"/>
+        <path d="M 188 516 L 184 522 M 188 516 L 189 523 M 188 516 L 193 521 M 256 510 L 260 516 M 256 510 L 256 518 M 256 510 L 252 515" fill="none" stroke="${r.light}" stroke-width="1.15" stroke-linecap="round"/>
 
-        ${knotShade}
-        <!-- Pinched Twine Knot -->
-        <path d="M 213 442 C 216 437, 224 437, 227 442 C 229 447, 226 452, 220 453 C 214 452, 211 447, 213 442 Z" fill="${r.main}" stroke="${r.edge}" stroke-opacity="0.45" stroke-width="0.9"/>
+        <!-- Matte Bound Center Knot -->
+        <path d="M 212 442 C 215 436, 225 436, 228 442 C 230 447, 226 453, 220 454 C 214 453, 210 447, 212 442 Z" fill="${r.main}" stroke="${r.edge}" stroke-opacity="0.65" stroke-width="0.9"/>
+        <path d="M 215 441 Q 220 445 225 442 M 214 447 Q 220 450 226 447" fill="none" stroke="${r.deep}" stroke-width="0.95" opacity="0.65"/>
       </svg>
     `;
   }
@@ -792,79 +946,109 @@ export function renderRibbonSVG(ribbonId = 'ballet', wrapId = 'kraft') {
   const isOrganza = ribbonId === 'organza';
   const isGingham = ribbonId === 'ginghamRibbon';
 
-  const defs = isGingham
+  const weavePattern = isGingham
     ? `
-      <defs>
-        <pattern id="ribbon-gingham-pat" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
-          <rect width="10" height="10" fill="#FAF5EB" />
-          <rect x="0" y="0" width="5" height="10" fill="#C96D59" fill-opacity="0.46" />
-          <rect x="0" y="0" width="10" height="5" fill="#C96D59" fill-opacity="0.46" />
-        </pattern>
-      </defs>
+      <pattern id="ribbon-weave-bow" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+        <rect width="12" height="12" fill="#F1E9DA" />
+        <rect x="0" y="0" width="6" height="12" fill="${r.main}" fill-opacity="0.52" />
+        <rect x="0" y="0" width="12" height="6" fill="${r.main}" fill-opacity="0.52" />
+        <path d="M0 3H12M0 9H12M3 0V12M9 0V12" stroke="${r.deep}" stroke-width="0.45" opacity="0.22"/>
+      </pattern>
     `
     : `
-      <defs>
-        <linearGradient id="ribbon-loop-l" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="${r.light}" />
-          <stop offset="45%" stop-color="${r.main}" />
-          <stop offset="100%" stop-color="${r.dark}" />
-        </linearGradient>
-        <linearGradient id="ribbon-loop-r" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="${r.light}" />
-          <stop offset="50%" stop-color="${r.main}" />
-          <stop offset="100%" stop-color="${r.dark}" />
-        </linearGradient>
-      </defs>
+      <pattern id="ribbon-weave-bow" width="8" height="6" patternUnits="userSpaceOnUse">
+        <path d="M0 1.5H8M0 4.5H8" stroke="${r.deep}" stroke-width="0.65" opacity="${isOrganza ? '0.16' : '0.2'}"/>
+        <path d="M2 0V6M6 0V6" stroke="${r.light}" stroke-width="0.45" opacity="${isOrganza ? '0.28' : '0.12'}"/>
+      </pattern>
     `;
 
-  const mainFill = isGingham ? 'url(#ribbon-gingham-pat)' : r.main;
-  const loopLeftFill = isGingham ? 'url(#ribbon-gingham-pat)' : 'url(#ribbon-loop-l)';
-  const loopRightFill = isGingham ? 'url(#ribbon-gingham-pat)' : 'url(#ribbon-loop-r)';
-  const loopOpacity = isOrganza ? '0.48' : '1';
+  const defs = `
+    <defs>
+      ${weavePattern}
+      <linearGradient id="ribbon-matte-l-bow" x1="10%" y1="0%" x2="90%" y2="100%">
+        <stop offset="0%" stop-color="${r.light}" />
+        <stop offset="48%" stop-color="${r.main}" />
+        <stop offset="100%" stop-color="${r.dark}" />
+      </linearGradient>
+      <linearGradient id="ribbon-matte-r-bow" x1="15%" y1="0%" x2="85%" y2="100%">
+        <stop offset="0%" stop-color="${r.main}" />
+        <stop offset="62%" stop-color="${r.dark}" />
+        <stop offset="100%" stop-color="${r.deep}" />
+      </linearGradient>
+      <linearGradient id="ribbon-tail-grad-bow" x1="50%" y1="0%" x2="50%" y2="100%">
+        <stop offset="0%" stop-color="${r.dark}" />
+        <stop offset="32%" stop-color="${r.main}" />
+        <stop offset="100%" stop-color="${r.dark}" />
+      </linearGradient>
+    </defs>
+  `;
+
+  const bandFill = isGingham ? 'url(#ribbon-weave-bow)' : r.main;
+  const loopLeftFill = isGingham ? 'url(#ribbon-weave-bow)' : 'url(#ribbon-matte-l-bow)';
+  const loopRightFill = isGingham ? 'url(#ribbon-weave-bow)' : 'url(#ribbon-matte-r-bow)';
+  const tailRightFill = isGingham ? 'url(#ribbon-weave-bow)' : 'url(#ribbon-tail-grad-bow)';
+  const loopOpacity = isOrganza ? '0.46' : '1';
   const bandOpacity = isOrganza ? '0.52' : '1';
-  const tailOpacity = isOrganza ? '0.45' : '1';
+  const tailOpacity = isOrganza ? '0.44' : '1';
   const stitchAttr = isOrganza
-    ? `stroke="${r.edge}" stroke-width="1" stroke-dasharray="2.5 2"`
-    : `stroke="${r.edge}" stroke-opacity="0.35" stroke-width="0.85"`;
+    ? `stroke="${r.edge}" stroke-width="0.95" stroke-dasharray="2.2 1.8"`
+    : `stroke="${r.edge}" stroke-opacity="0.58" stroke-width="0.85"`;
+
+  const weaveOverlay = (pathD, opacity = '1') =>
+    isGingham ? '' : `<path d="${pathD}" fill="url(#ribbon-weave-bow)" fill-opacity="${opacity}"/>`;
+
+  const waistBandD = `M ${leftX} 437 Q 220 443 ${rightX} 437 L ${rightX - 1} 453 Q 220 459 ${leftX + 1} 453 Z`;
+  const leftTailD = 'M 216 449 C 204 468, 190 490, 179 517 L 191 510 L 198 521 C 206 496, 214 474, 220 452 Z';
+  const rightTailD = 'M 224 449 C 237 472, 249 496, 259 524 L 246 516 L 239 526 C 232 499, 226 474, 220 452 Z';
+  const leftLoopD = 'M 216 444 C 191 423, 165 435, 168 454 C 170 470, 199 467, 217 449 Z';
+  const rightLoopD = 'M 224 445 C 249 430, 274 442, 270 460 C 266 474, 239 469, 223 450 Z';
 
   return `
     <svg viewBox="0 0 440 540" class="wrap-svg ribbon-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       ${defs}
 
-      <!-- Softly Gathered Horizontal Waist Band -->
-      <path d="M ${leftX} 437 Q 220 443 ${rightX} 437 L ${rightX - 1} 454 Q 220 460 ${leftX + 1} 454 Z" fill="${mainFill}" fill-opacity="${bandOpacity}" ${stitchAttr}/>
-      <path d="M ${leftX + 3} 442 Q 220 447 ${rightX - 3} 442" fill="none" stroke="${r.light}" stroke-width="1" opacity="${isOrganza ? '0.8' : '0.5'}"/>
+      <!-- Short Cast Shadow Onto Paper Fold Below Tie -->
+      ${castShadowMarkup}
 
-      <!-- Gently Curving Swallowtail (V-Notched) Ribbon Tails -->
-      <!-- Left Draping Swallowtail -->
-      <path d="M 216 449 C 204 468, 189 490, 178 518 L 191 510 L 198 523 C 206 498, 214 474, 220 452 Z" fill="${isGingham ? mainFill : r.dark}" fill-opacity="${tailOpacity}" ${stitchAttr} stroke-linejoin="round"/>
-      <!-- Right Longer Flowing Swallowtail -->
-      <path d="M 224 449 C 237 472, 250 496, 260 526 L 247 517 L 239 528 C 232 500, 226 474, 220 452 Z" fill="${mainFill}" fill-opacity="${tailOpacity}" ${stitchAttr} stroke-linejoin="round"/>
-      <path d="M 224 454 C 234 474, 244 494, 250 513" fill="none" stroke="${r.light}" stroke-width="0.9" opacity="0.5"/>
+      <!-- Tight Matte Waist Band with Pinch Creases -->
+      <path d="${waistBandD}" fill="${bandFill}" fill-opacity="${bandOpacity}" ${stitchAttr}/>
+      ${weaveOverlay(waistBandD, bandOpacity)}
+      <path d="M ${leftX + 4} 441 Q 220 446 ${rightX - 4} 441 M ${leftX + 6} 448 Q 220 453 ${rightX - 6} 448" fill="none" stroke="${r.deep}" stroke-width="0.75" opacity="${isOrganza ? '0.42' : '0.35'}"/>
 
-      <!-- Back Inner Bow Loop Shadows (Depth Layer) -->
-      <path d="M 215 445 C 194 426, 170 434, 172 451 C 174 464, 198 464, 216 449 Z" fill="${isOrganza ? r.dark : r.deep}" fill-opacity="${isOrganza ? '0.28' : '0.88'}"/>
-      <path d="M 225 446 C 246 430, 270 439, 267 456 C 264 468, 240 466, 224 450 Z" fill="${isOrganza ? r.dark : r.deep}" fill-opacity="${isOrganza ? '0.28' : '0.88'}"/>
+      <!-- Softly Tapered & V-Notched Flowing Matte Tails -->
+      <path d="${leftTailD}" fill="${isGingham ? bandFill : r.dark}" fill-opacity="${tailOpacity}" ${stitchAttr} stroke-linejoin="round"/>
+      ${weaveOverlay(leftTailD, tailOpacity)}
+      <path d="M 216 454 C 207 474, 198 494, 190 510" fill="none" stroke="${r.deep}" stroke-width="0.85" opacity="0.45"/>
 
-      <!-- Asymmetric Drooping Front Bow Loops -->
-      <!-- Left Fuller Loop -->
-      <path d="M 216 444 C 192 422, 166 434, 168 453 C 170 470, 198 468, 217 449 Z" fill="${loopLeftFill}" fill-opacity="${loopOpacity}" ${stitchAttr}/>
-      <!-- Inner Left Loop Crease Shadow -->
-      <path d="M 181 449 C 188 441, 202 444, 212 448 C 202 453, 190 456, 181 449 Z" fill="${r.deep}" opacity="${isOrganza ? '0.18' : '0.32'}"/>
+      <path d="${rightTailD}" fill="${tailRightFill}" fill-opacity="${tailOpacity}" ${stitchAttr} stroke-linejoin="round"/>
+      ${weaveOverlay(rightTailD, tailOpacity)}
+      <path d="M 224 454 C 234 475, 243 496, 249 514" fill="none" stroke="${r.deep}" stroke-width="0.85" opacity="0.38"/>
+      <path d="M 227 458 C 236 476, 244 494, 250 510" fill="none" stroke="${r.light}" stroke-width="0.7" opacity="${isOrganza ? '0.55' : '0.26'}"/>
 
-      <!-- Right Softly Drooping Loop -->
-      <path d="M 224 445 C 248 428, 274 440, 270 459 C 266 474, 240 470, 223 450 Z" fill="${loopRightFill}" fill-opacity="${loopOpacity}" ${stitchAttr}/>
-      <!-- Inner Right Loop Crease Shadow -->
-      <path d="M 258 453 C 250 445, 238 446, 228 449 C 238 455, 249 459, 258 453 Z" fill="${r.deep}" opacity="${isOrganza ? '0.18' : '0.32'}"/>
+      <!-- Deep Back Inner Fold Cavities Inside Bow Loops -->
+      <path d="M 215 445 C 193 428, 170 436, 173 452 C 175 464, 198 463, 216 449 Z" fill="${r.deep}" fill-opacity="${isOrganza ? '0.26' : '0.92'}"/>
+      <path d="M 225 446 C 247 433, 269 441, 266 457 C 263 468, 240 465, 224 450 Z" fill="${r.deep}" fill-opacity="${isOrganza ? '0.26' : '0.92'}"/>
 
-      <!-- Satin / Silk Loop Rim Highlights -->
-      <path d="M 174 444 C 184 432, 200 434, 212 442" fill="none" stroke="${r.light}" stroke-width="1.2" stroke-linecap="round" opacity="${isOrganza ? '0.85' : '0.62'}"/>
-      <path d="M 264 449 C 254 437, 239 438, 228 444" fill="none" stroke="${r.light}" stroke-width="1.2" stroke-linecap="round" opacity="${isOrganza ? '0.85' : '0.62'}"/>
+      <!-- Asymmetric Hand-Tied Matte Front Loops -->
+      <path d="${leftLoopD}" fill="${loopLeftFill}" fill-opacity="${loopOpacity}" ${stitchAttr}/>
+      ${weaveOverlay(leftLoopD, loopOpacity)}
+      <path d="M 180 450 C 188 442, 202 444, 212 448 C 202 454, 190 456, 180 450 Z" fill="${r.deep}" opacity="${isOrganza ? '0.22' : '0.45'}"/>
+      <!-- Tight Pinched Fold Lines Entering Left Knot -->
+      <path d="M 213 445 C 202 440, 192 438, 184 440 M 214 448 C 202 449, 192 451, 185 454" fill="none" stroke="${r.deep}" stroke-width="0.85" opacity="0.52"/>
 
-      ${knotShade}
-      <!-- Pinched Center Knot with Soft Gather Creases -->
-      <path d="M 212 438 C 216 433, 224 433, 228 438 C 231 445, 229 452, 220 454 C 211 452, 209 445, 212 438 Z" fill="${isGingham ? mainFill : r.dark}" fill-opacity="${isOrganza ? '0.65' : '1'}" ${stitchAttr}/>
-      <path d="M 215 441 Q 220 439 225 441 M 216 447 Q 220 449 224 447" fill="none" stroke="${r.light}" stroke-width="0.95" stroke-linecap="round" opacity="0.6"/>
+      <path d="${rightLoopD}" fill="${loopRightFill}" fill-opacity="${loopOpacity}" ${stitchAttr}/>
+      ${weaveOverlay(rightLoopD, loopOpacity)}
+      <path d="M 258 454 C 250 446, 238 447, 228 450 C 238 456, 249 459, 258 454 Z" fill="${r.deep}" opacity="${isOrganza ? '0.22' : '0.45'}"/>
+      <!-- Tight Pinched Fold Lines Entering Right Knot -->
+      <path d="M 227 446 C 238 441, 248 440, 256 442 M 226 449 C 238 450, 248 453, 254 456" fill="none" stroke="${r.deep}" stroke-width="0.85" opacity="0.52"/>
+
+      <!-- Subtle Muted Matte Edge Light (Never Glossy) -->
+      <path d="M 176 441 C 186 433, 200 435, 211 441 M 262 446 C 253 438, 240 439, 229 444" fill="none" stroke="${r.light}" stroke-width="0.85" stroke-linecap="round" opacity="${isOrganza ? '0.68' : '0.32'}"/>
+
+      <!-- Tightly Pinched Hand-Tied Center Knot with Gather Creases -->
+      <path d="M 212 438 C 216 433, 224 433, 228 438 C 231 445, 229 452, 220 454 C 211 452, 209 445, 212 438 Z" fill="${isGingham ? bandFill : r.dark}" fill-opacity="${isOrganza ? '0.62' : '1'}" ${stitchAttr}/>
+      ${weaveOverlay('M 212 438 C 216 433, 224 433, 228 438 C 231 445, 229 452, 220 454 C 211 452, 209 445, 212 438 Z', isOrganza ? '0.62' : '0.9')}
+      <path d="M 215 441 Q 220 439 225 441 M 214 446 Q 220 448 226 446 M 216 450 Q 220 452 224 450" fill="none" stroke="${r.deep}" stroke-width="0.9" stroke-linecap="round" opacity="0.55"/>
     </svg>
   `;
 }

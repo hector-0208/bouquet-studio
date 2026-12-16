@@ -224,8 +224,6 @@ export async function exportBouquetCardWithPolaroid(state, { photoSrc, cors, rec
       ctx.fillStyle = '#6B7066';
       ctx.font = '400 14px "JetBrains Mono", monospace';
       ctx.fillText(dateStamp, wx, wy + wh + 62);
-
-      drawCanvasWaxSeal(ctx, px + pw - 36, py + ph - 32, 24, state.polaroid?.waxSeal || 'crimson');
       ctx.restore();
     }
 

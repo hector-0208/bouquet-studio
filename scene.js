@@ -131,7 +131,7 @@ export function paintScene(canvas, scene, stems, selected = null) {
   if (scene.front) {
     // The sleeve encloses the low leaves as well as the binding. Its sides
     // disappear under the front flaps. Bare stems keep their full silhouette.
-    scene.pocket ??= new Path2D('M0 0 H440 V232 L421 241 L252 434 H188 L19 246 L0 238 Z');
+    scene.pocket ??= new Path2D('M0 0 H440 V222 L412 231 C352 260 282 332 250 438 H190 C158 334 88 264 28 236 L0 227 Z');
     scene.context = ctx;
     ctx.clip(scene.pocket);
   }
