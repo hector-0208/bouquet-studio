@@ -582,17 +582,11 @@ export function startStudio() {
       const spec = FLOWER_CATALOG[id];
       const count = counts[id] || 0;
 
-      let svgOptions = { idSuffix: `card-${id}` };
       let shapeControlHTML = '';
       let swatchesHTML = '';
       let popoverHTML = '';
 
       if (id === 'rose') {
-        svgOptions = {
-          variant: state.roseVariant,
-          shape: state.roseShape,
-          idSuffix: 'card-rose'
-        };
         shapeControlHTML = `
           <div class="shape-toggle-group" role="radiogroup" aria-label="Rose bloom form">
             <button
@@ -614,19 +608,13 @@ export function startStudio() {
         swatchesHTML = renderPaletteRow('rose', state.roseVariant);
         popoverHTML = renderCustomPopover('rose');
       } else if (id === 'tulip') {
-        svgOptions = {
-          variant: state.tulipVariant,
-          idSuffix: 'card-tulip'
-        };
         swatchesHTML = renderPaletteRow('tulip', state.tulipVariant);
         popoverHTML = renderCustomPopover('tulip');
       }
 
-      const svgHTML = getFlowerSVG(id, svgOptions);
-
       return `
         <div class="specimen-card ${atLimit ? 'is-at-limit' : ''}" data-flower-card="${id}">
-          <div class="specimen-thumb" aria-hidden="true">${svgHTML}</div>
+          <div class="specimen-thumb" aria-hidden="true"></div>
           <div class="specimen-info">
             <div class="specimen-top-line">
               <span class="specimen-name">${spec.name}</span>
@@ -654,11 +642,16 @@ export function startStudio() {
         </div>
       `;
     }).join('');
-    for (const type of ['rose', 'tulip']) {
+    for (const type of FLOWER_ORDER) {
       const host = dom.specimenList.querySelector(`[data-flower-card="${type}"] .specimen-thumb`);
-      getPlateArt({ type, shape: state.roseShape, variant: state[type + 'Variant'], seed: state.nextSeed }, true)
+      const stem = { type, shape: state.roseShape, variant: state[type + 'Variant'], seed: state.nextSeed };
+      getPlateArt(stem, true)
         .then(art => {
-          if (!host.isConnected || !art) return;
+          if (!host.isConnected) return;
+          if (!art) {
+            host.innerHTML = getFlowerSVG(type, { ...stem, idSuffix: `card-${type}` });
+            return;
+          }
           const { image, plate } = art;
           const preview = document.createElement('canvas');
           preview.width = 108;

@@ -1,8 +1,8 @@
 # Atelier Flora botanical plates
 
-Credits use the SHA-256 matched Commons records in candidates.json. Record dates can refer to photography or digitization.
+Source hashes match the Commons records in candidates.json or the hand-staged foliage profiles. Record dates can refer to photography or digitization.
 
-Each plate was cropped, separated from its paper and split into a color base and a grayscale petal layer. The layers share the same canvas. Tint the petal values from dark to light, preserve their alpha and composite over the base.
+Each rose and tulip was cropped, separated from its paper and split into a color base and a grayscale petal layer. The layers share the same canvas. Tint the petal values from dark to light, preserve their alpha and composite over the base. Baby’s breath and eucalyptus each use a single untinted transparent layer.
 
 ## rose-classic-14953049
 
@@ -79,3 +79,23 @@ Les Liliacées (1802–1816).
 Pierre-Joseph Redouté · 2012 · Public domain
 
 Les Liliacées (1802–1816).
+
+## babys-breath-paniculata
+
+[Gypsophila paniculata](<https://commons.wikimedia.org/wiki/File:Illustration_Gypsophila_paniculata0.jpg>)
+
+Also listed in `sources.txt`.
+
+Otto Wilhelm Thomé · 1885 · Public domain
+
+Flora von Deutschland, Österreich und der Schweiz. Flowering stem B isolated at both crossings. Engraved floret outlines retain the white interiors.
+
+## eucalyptus-4333
+
+[Eucalyptus macrocarpa](<https://commons.wikimedia.org/wiki/File:Curtis's_Botanical_Magazine,_Plate_4333_(Volume_73,_1847).jpg>)
+
+Also listed in `sources.txt`.
+
+Walter Hood Fitch · 1847 · Public domain
+
+Curtis's Botanical Magazine, Vol. 73, Plate 4333. Upper-left leafy shoot only. The visible stem is extended from its own engraving below the leaf crossing.

@@ -665,14 +665,14 @@ export const FLOWER_CATALOG = {
   eucalyptus: {
     id: 'eucalyptus',
     shortCode: 'eu',
-    name: 'Silver Dollar Eucalyptus',
-    latin: 'Eucalyptus cinerea',
+    name: 'Eucalyptus',
+    latin: 'Eucalyptus macrocarpa',
     role: 'foliage',
     roleLabel: 'Base Greenery',
     defaultZIndex: 10,
     stemLength: 410,
     renderSVG: ({ idSuffix = '0' } = {}) => `
-      <svg viewBox="0 0 240 460" class="botanical-svg flower-eucalyptus" xmlns="http://www.w3.org/2000/svg" aria-label="Silver Dollar Eucalyptus">
+      <svg viewBox="0 0 240 460" class="botanical-svg flower-eucalyptus" xmlns="http://www.w3.org/2000/svg" aria-label="Eucalyptus">
         <defs>
           <linearGradient id="euc-leaf-l-${idSuffix}" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#A6BDB1" />

@@ -1,10 +1,18 @@
 # Atelier Flora — Session Progress & Architecture Log
 
-**Last Updated:** 2026-12-16
+**Last Updated:** 2026-12-30
 **Project:** Atelier Flora — Interactive Bouquet Composer (`h:\Coding\Web Dev\bouquet-studio`)
 **Inspiration:** `https://www.digibouquet.com`
 
 ---
+
+## December 30 — Untinted foliage plates
+
+- Added one public-domain view each for baby’s breath (Otto Wilhelm Thomé, 1885) and eucalyptus (Walter Hood Fitch, 1847). The drawer and recipe now identify Fitch’s species as *Eucalyptus macrocarpa*. The existing credits dialog reads both new manifest records.
+- Run `python scripts/build_plates.py --foliage-only` with the two loose JPEGs in `assets/plates-candidates/`. Both match `sources.txt` and are absent from `candidates.json`. The builder pins their dimensions and SHA-256 hashes, isolates the flowering Gypsophila stem and extends the upper-left eucalyptus shoot with its own engraved stem texture.
+- Each `tintable: false` view uses one transparent WebP. The drawer and shared scene use the decoded base directly, with SVG recovery on failure. The measured anchors at (233, 1320) and (289, 1300) map to (220, 445). Stage, print and PNG retain the same seeded fan and wrap pocket.
+- Verified all 18 original WebPs against Git by SHA-256. A repeat selective build was byte-identical. All modified JS files passed `node --check` and `node scripts/verify.mjs` passed with foliage coverage.
+- Antigravity’s preview was unavailable. The in-app browser showed clean edges on Warm Cotton (#F6F3EC), the requested slate (#273034) and the existing Slate preset (#2F3834). Inspected bare stems, drawer thumbnails, Plate Credits, forced decode failure and both 1200 × 1540 PNGs. The Morning Blush stage and print canvases matched pixel for pixel.
 
 ## December 16 — Botanical plate integration
 

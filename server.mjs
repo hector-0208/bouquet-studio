@@ -27,9 +27,10 @@ const STATIC_FILES = new Set([
 // Keep candidate scans, scripts and credits outside the public asset allowlist.
 try {
   const manifest = JSON.parse(await fs.readFile(path.join(ROOT_DIR, 'assets/plates/manifest.json'), 'utf8'));
-  for (const { id } of manifest.plates) {
+  for (const { id, tintable } of manifest.plates) {
     if (!/^[a-z0-9-]+$/.test(id)) continue;
-    for (const suffix of ['base', 'petals']) STATIC_FILES.add(`assets/plates/${id}-${suffix}.webp`);
+    STATIC_FILES.add(`assets/plates/${id}-base.webp`);
+    if (tintable !== false) STATIC_FILES.add(`assets/plates/${id}-petals.webp`);
   }
 } catch {
   console.warn('No plate index. Using SVG artwork.');

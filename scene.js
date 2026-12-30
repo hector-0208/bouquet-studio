@@ -6,6 +6,7 @@ const vectors = createLRU(12);
 const silhouettes = new WeakMap();
 const { x: tieX, y: tieY } = STAGE_TIE_POINT;
 const fallback = { width: 240, height: 460, anchor: { x: 120, y: 405 } };
+const plateReach = { foliage: 390, filler: 428, secondary: 424, focal: 365 };
 
 // Rasterize self-contained SVGs separately. No external resources inside an SVG image.
 function vector(markup, width = 440, height = 540) {
@@ -85,7 +86,7 @@ export function seatStem(stem, plate, edges = []) {
   const lean = bloom ? Math.atan2(bloom.x - anchor.x, anchor.y - bloom.y) : 0;
   const theta = stem.angle * Math.PI / 180 - mirror * lean;
   const cos = Math.cos(theta), sin = Math.sin(theta);
-  const reach = plate ? (stem.role === 'secondary' ? 424 : 365) : 405;
+  const reach = plate ? (plateReach[stem.role] ?? 365) : 405;
   let scale = (reach * stem.scale - stem.yOffset) / anchor.y;
   for (const [u, v] of edges) {
     const x = (u*width - anchor.x)*mirror, y = v*height - anchor.y;

@@ -13,9 +13,15 @@
       "tulip-21346665",
       "tulip-21346664",
       "tulip-21346661"
+    ],
+    "babysBreath": [
+      "babys-breath-paniculata"
+    ],
+    "eucalyptus": [
+      "eucalyptus-4333"
     ]
   },
-  "compositing": "Tint grayscale petals, retain alpha, draw over base at (0,0).",
+  "compositing": "Draw base alone if tintable is false. Otherwise tint grayscale petals, retain alpha and draw over base at (0,0).",
   "plates": [
     {
       "id": "rose-classic-14953049",
@@ -421,6 +427,74 @@
       "license": "Public domain",
       "review": "Isolated cup with good contrast. The lower leaves cross behind the stem.",
       "listedInSources": false
+    },
+    {
+      "id": "babys-breath-paniculata",
+      "species": "babysBreath",
+      "tintable": false,
+      "width": 837,
+      "height": 1440,
+      "anchor": {
+        "x": 233,
+        "y": 1320
+      },
+      "bloom": {
+        "x": 440,
+        "y": 284
+      },
+      "botanical": "Gypsophila paniculata",
+      "artist": "Otto Wilhelm Thomé",
+      "work": "Flora von Deutschland, Österreich und der Schweiz",
+      "year": "1885",
+      "base": "babys-breath-paniculata-base.webp",
+      "sourceFile": "Illustration_Gypsophila_paniculata0.jpg",
+      "sourceWidth": 1358,
+      "sourceHeight": 2297,
+      "sourceCrop": [
+        180,
+        120,
+        1186,
+        1850
+      ],
+      "sourceSha256": "3c813bc898a2c6cd98493eb9a4300f8f9883a89e7aa0b0fb01376ef1a7df36cc",
+      "page": "https://commons.wikimedia.org/wiki/File:Illustration_Gypsophila_paniculata0.jpg",
+      "license": "Public domain",
+      "review": "Flowering stem B isolated at both crossings. Engraved floret outlines retain the white interiors.",
+      "listedInSources": true
+    },
+    {
+      "id": "eucalyptus-4333",
+      "species": "eucalyptus",
+      "tintable": false,
+      "width": 646,
+      "height": 1440,
+      "anchor": {
+        "x": 289,
+        "y": 1300
+      },
+      "bloom": {
+        "x": 312,
+        "y": 334
+      },
+      "botanical": "Eucalyptus macrocarpa",
+      "artist": "Walter Hood Fitch",
+      "work": "Curtis's Botanical Magazine, Vol. 73, Plate 4333",
+      "year": "1847",
+      "base": "eucalyptus-4333-base.webp",
+      "sourceFile": "1920px-Curtis's_Botanical_Magazine,_Plate_4333_(Volume_73,_1847).jpg",
+      "sourceWidth": 1920,
+      "sourceHeight": 2267,
+      "sourceCrop": [
+        50,
+        10,
+        900,
+        960
+      ],
+      "sourceSha256": "e8fca1be390f5adecb1ffb4a482e522ecee9a0bdc32faeb89a9b32c4217e5ef4",
+      "page": "https://commons.wikimedia.org/wiki/File:Curtis's_Botanical_Magazine,_Plate_4333_(Volume_73,_1847).jpg",
+      "license": "Public domain",
+      "review": "Upper-left leafy shoot only. The visible stem is extended from its own engraving below the leaf crossing.",
+      "listedInSources": true
     }
   ]
 }

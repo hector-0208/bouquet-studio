@@ -15,8 +15,7 @@ export function loadManifest() {
 }
 
 export function choosePlate(manifest, stem) {
-  const role = stem.type === 'tulip' ? 'tulip' :
-    stem.type === 'rose' ? (stem.shape === 'garden' ? 'gardenRose' : 'classicRose') : null;
+  const role = stem.type === 'rose' ? (stem.shape === 'garden' ? 'gardenRose' : 'classicRose') : stem.type;
   const views = role && manifest?.activeViews?.[role];
   if (!views?.length) return null;
   // The view order is part of the shared-link contract. No dependency on layer or UID.
@@ -132,20 +131,23 @@ function composite(plate, [base, petals], hex, height) {
 }
 
 export async function getPlateArt(stem, thumbnail = false) {
-  if (stem.type !== 'rose' && stem.type !== 'tulip') return null;
   const plate = choosePlate(await loadManifest(), stem);
-  if (!plate || !plate.anchor || !plate.bloom || plate.luminance?.length !== 9) return null;
+  if (!plate?.anchor || !plate.bloom) return null;
+  const untinted = plate.tintable === false;
+  if (!untinted && plate.luminance?.length !== 9) return null;
   try {
     if (!decoded.has(plate.id)) {
-      decoded.set(plate.id, Promise.all(['base', 'petals'].map(key => decodeLayer(plate, key))));
+      const keys = untinted ? ['base'] : ['base', 'petals'];
+      decoded.set(plate.id, Promise.all(keys.map(key => decodeLayer(plate, key))));
     }
     const layers = await decoded.get(plate.id);
+    if (untinted) return { image: layers[0], plate };
     const hex = normalizeHex(resolveFlowerPalette(stem.type, stem.variant).swatch);
     const bucket = thumbnail ? 240 : 960;
     const image = tinted.get(`${plate.id}:${hex}:${bucket}`, () => composite(plate, layers, hex, bucket));
     return { image, plate };
   } catch {
-    // Keep the failed pair out of all three render targets for this session.
+    // Keep the failed plate out of all three render targets for this session.
     return null;
   }
 }

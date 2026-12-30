@@ -11,7 +11,7 @@ import { createInitialState, escapeHTML, normalizeCalendarDate, normalizeRemoteB
 import { TINT_LIMIT, choosePlate, createLRU, tintRamp } from '../plates.js';
 import { seatStem, sceneArtists } from '../scene.js';
 import { STAGE_TIE_POINT } from '../arranger.js';
-import { getFlowerSVG } from '../flowers-svg.js';
+import { FLOWER_CATALOG, getFlowerSVG } from '../flowers-svg.js';
 import { validatePhotoUrl } from '../storage-backend.js';
 
 const colors = { rose: [], tulip: [] };
@@ -70,8 +70,16 @@ assert.equal(manifest.version, 2);
 assert.deepEqual(manifest.activeViews, {
   classicRose: ['rose-classic-14953049', 'rose-garden-8672049'],
   gardenRose: ['rose-garden-8670071', 'rose-garden-8676079'],
-  tulip: ['tulip-21346665', 'tulip-21346664', 'tulip-21346661']
+  tulip: ['tulip-21346665', 'tulip-21346664', 'tulip-21346661'],
+  babysBreath: ['babys-breath-paniculata'],
+  eucalyptus: ['eucalyptus-4333']
 });
+const foliage = {
+  babysBreath: ['Otto Wilhelm Thomé', '1885', '3c813bc898a2c6cd98493eb9a4300f8f9883a89e7aa0b0fb01376ef1a7df36cc'],
+  eucalyptus: ['Walter Hood Fitch', '1847', 'e8fca1be390f5adecb1ffb4a482e522ecee9a0bdc32faeb89a9b32c4217e5ef4']
+};
+const credits = await readFile(new URL('CREDITS.md', assets), 'utf8');
+assert.equal(manifest.plates.length, 11);
 const unique = new Set();
 for (const plate of manifest.plates) {
   assert.ok(!unique.has(plate.id));
@@ -79,7 +87,9 @@ for (const plate of manifest.plates) {
   for (const key of ['artist', 'botanical', 'work', 'year']) assert.ok(plate[key]?.trim(), key);
   assert.match(plate.license, /^(Public domain|CC0)$/);
   assert.match(plate.page, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
-  for (const layer of ['base', 'petals']) {
+  const single = plate.tintable === false;
+  assert.equal(single, Object.hasOwn(foliage, plate.species));
+  for (const layer of single ? ['base'] : ['base', 'petals']) {
     assert.equal(plate[layer], `${plate.id}-${layer}.webp`);
     const bytes = await readFile(new URL(plate[layer], assets));
     assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
@@ -92,6 +102,16 @@ for (const plate of manifest.plates) {
   assert.ok(plate.anchor.x > 0 && plate.anchor.x < plate.width);
   assert.ok(plate.anchor.y > 0.8*plate.height && plate.anchor.y < plate.height);
   assert.ok(plate.bloom.y > 0 && plate.bloom.y < plate.anchor.y);
+  if (single) {
+    assert.deepEqual([plate.artist, plate.year, plate.sourceSha256], foliage[plate.species]);
+    assert.equal(plate.botanical, FLOWER_CATALOG[plate.species].latin);
+    assert.equal(plate.license, 'Public domain');
+    assert.equal(plate.listedInSources, true);
+    assert.ok(credits.includes(plate.page) && credits.includes(plate.artist));
+    assert.ok(!('petals' in plate) && !('luminance' in plate));
+    assert.ok(getFlowerSVG(plate.species).includes('<svg'));
+    continue;
+  }
   assert.equal(plate.luminance.length, 9);
   assert.ok(plate.luminance.every((v,i,a) => v >= 0 && v <= 255 && (!i || v > a[i-1])));
   for (const hex of ['#E89EB0', '#9E1F28', '#FAF7F0', '#F7F4EB', '#F0DCA8']) {
@@ -104,7 +124,8 @@ for (const plate of manifest.plates) {
 for (const plate of [...manifest.plates, null]) {
   for (const angle of [-44, -12.3, 0, 31.5, 44]) for (const flipX of [false, true]) {
     for (const scale of [0.84, 1.16]) {
-      const [a,b,c,d,e,f] = seatStem({ angle, scale, flipX, yOffset: -11 }, plate, [[0,0],[1,0]]);
+      const role = FLOWER_CATALOG[plate?.species]?.role ?? 'focal';
+      const [a,b,c,d,e,f] = seatStem({ role, angle, scale, flipX, yOffset: -11 }, plate, [[0,0],[1,0]]);
       const { x, y } = plate?.anchor ?? { x: 120, y: 405 };
       assert.ok(Math.abs(a*x+c*y+e - STAGE_TIE_POINT.x) < 1e-8);
       assert.ok(Math.abs(b*x+d*y+f - STAGE_TIE_POINT.y) < 1e-8);
@@ -114,13 +135,15 @@ for (const plate of [...manifest.plates, null]) {
 }
 for (const [role, views] of Object.entries(manifest.activeViews)) {
   for (let seed = 1; seed <= views.length*2; seed++) {
-    const stem = { type: role === 'tulip' ? 'tulip' : 'rose', shape: role === 'gardenRose' ? 'garden' : 'classic', seed };
+    const stem = { type: role.endsWith('Rose') ? 'rose' : role, shape: role === 'gardenRose' ? 'garden' : 'classic', seed };
     const expected = views[(seed-1)%views.length];
     assert.equal(choosePlate(manifest, stem).id, expected);
     assert.equal(choosePlate(manifest, { ...stem, uid: 'other', layerOrder: 14, flipX: true, variant: '#111111' }).id, expected);
   }
 }
-for (const type of ['babysBreath', 'eucalyptus']) assert.equal(choosePlate(manifest, { type }), null);
+assert.equal(choosePlate(manifest, { type: 'unknown' }), null);
+const greenery = new Map(Object.keys(foliage).map(type => [type, { plate: choosePlate(manifest, { type }) }]));
+assert.deepEqual(sceneArtists({ art: greenery }), ['Otto Wilhelm Thomé', 'Walter Hood Fitch']);
 assert.equal(choosePlate(null, draft.stems[0]), null);
 assert.deepEqual(loaded.stems.map(s => choosePlate(manifest,s).id), draft.stems.map(s => choosePlate(manifest,s).id));
 const art = new Map([['a', { plate: choosePlate(manifest, { type: 'rose', seed: 1 }) }], ['b', {}]]);
@@ -165,7 +188,10 @@ try {
   const index = await request('/assets/plates/manifest.json');
   assert.deepEqual(await index.json(), manifest);
   for (const plate of manifest.plates) {
-    for (const layer of [plate.base, plate.petals]) {
+    if (plate.tintable === false) {
+      assert.equal((await request('/assets/plates/' + plate.id + '-petals.webp')).status, 404);
+    }
+    for (const layer of [plate.base, plate.petals].filter(Boolean)) {
       const file = await request('/assets/plates/' + layer, { method: 'HEAD' });
       assert.equal(file.headers.get('content-type'), 'image/webp');
     }
