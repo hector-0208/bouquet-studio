@@ -1,0 +1,30 @@
+name: Keep Supabase Active
+
+on:
+  schedule:
+    # Runs Mondays and Thursdays at 04:17 UTC (09:47 AM IST)
+    # Off-minute timing avoids top-of-the-hour GitHub scheduler congestion
+    - cron: '17 4 * * 1,4'
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping get_bouquet RPC
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY repository secret."
+            exit 1
+          fi
+
+          curl -sS --fail-with-body \
+            -X POST "${SUPABASE_URL%/}/rest/v1/rpc/get_bouquet" \
+            -H "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{"p_id":"keepalive"}'
+          echo ""
+          echo "Supabase keep-alive succeeded."
